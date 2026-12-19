@@ -1,0 +1,45 @@
+/* lumesql docs theme: Inter for prose, Fira Code for code, amber accent. */
+
+:root {
+	--sl-font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--sl-font-mono: 'Fira Code Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Starlight's styles live in a cascade layer, so these unlayered rules must
+   be scoped per theme or they override both. */
+:root[data-theme='dark'] {
+	--sl-color-accent-low: #3a2806;
+	--sl-color-accent: #f59e0b;
+	--sl-color-accent-high: #fcd34d;
+	--sl-color-black: #0d1117;
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #fef3c7;
+	--sl-color-accent: #b45309;
+	--sl-color-accent-high: #78350f;
+	--sl-color-white: #1f2328;
+}
+
+body {
+	font-feature-settings: 'cv11', 'ss01';
+	-webkit-font-smoothing: antialiased;
+}
+
+.site-title img {
+	height: 1.6rem;
+}
+
+.sl-markdown-content :is(h1, h2, h3) {
+	letter-spacing: -0.015em;
+}
+
+.sl-markdown-content :not(pre) > code {
+	font-size: 0.875em;
+	padding: 0.1em 0.35em;
+	border-radius: 0.3em;
+}
+
+.hero img {
+	max-width: 11rem;
+}

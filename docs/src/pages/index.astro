@@ -1,0 +1,492 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/fira-code';
+import logoLight from '../assets/logo-light.svg';
+import logoDark from '../assets/logo-dark.svg';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const to = (path: string) => `${base}/${path}`;
+const github = 'https://github.com/unsigend/lumesql';
+const tagline = 'A minimal SQL database engine written in modern C++.';
+
+const layers = [
+	{ name: 'SQL compiler', role: 'Turns SQL text into a bytecode program.', href: 'internals/compiler/' },
+	{ name: 'Virtual machine', role: 'Runs the program, one instruction at a time.', href: 'internals/vm/' },
+	{ name: 'B-tree', role: 'Stores tables and indexes as trees of pages.', href: 'internals/btree/' },
+	{ name: 'Pager', role: 'Caches pages and makes writes atomic.', href: 'internals/pager/' },
+	{ name: 'OS interface', role: 'File access and locking.', href: 'internals/architecture/' },
+];
+
+const sections = [
+	{ title: 'Start here', text: 'What lumesql is and how to build it.', href: 'start/introduction/' },
+	{ title: 'Usage', text: 'The shell, the SQL dialect and the C++ API.', href: 'usage/shell/' },
+	{ title: 'Internals', text: 'How the engine works, layer by layer.', href: 'internals/architecture/' },
+	{ title: 'Project', text: 'Roadmap, conventions and testing.', href: 'project/roadmap/' },
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>lumesql</title>
+		<meta name="description" content={tagline} />
+		<link rel="icon" href={to('favicon.svg')} type="image/svg+xml" />
+		<script is:inline>
+			// Share the theme choice with the Starlight docs pages.
+			const stored = localStorage.getItem('starlight-theme');
+			const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+			document.documentElement.dataset.theme =
+				stored === 'light' || stored === 'dark' ? stored : system;
+		</script>
+	</head>
+	<body>
+		<header class="nav wrap">
+			<a href={to('')} class="brand" aria-label="lumesql home">
+				<img src={logoLight.src} alt="lumesql" class="only-light" />
+				<img src={logoDark.src} alt="lumesql" class="only-dark" />
+			</a>
+			<nav>
+				<a href={to('start/introduction/')}>Docs</a>
+				<a href={to('internals/architecture/')} class="wide">Internals</a>
+				<a href={github} aria-label="GitHub">
+					<svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+				</a>
+				<button id="theme" aria-label="Toggle theme">
+					<svg class="only-dark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+					<svg class="only-light" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+				</button>
+			</nav>
+		</header>
+
+		<main>
+			<section class="hero wrap">
+				<div class="pitch">
+					<p class="badge"><span class="dot"></span>Early development</p>
+					<h1>A database engine, <span class="accent">built from the inside out.</span></h1>
+					<p class="lead">
+						lumesql is a minimal, embedded SQL database engine written in C++23. One file per
+						database, a bytecode virtual machine, and a design page for every layer.
+					</p>
+					<div class="actions">
+						<a class="btn" href={to('start/introduction/')}>Get started <span aria-hidden="true">→</span></a>
+						<a class="link" href={to('internals/architecture/')}>Read the internals</a>
+					</div>
+				</div>
+
+				<figure class="term" aria-label="Example shell session">
+					<div class="term-bar">
+						<span></span><span></span><span></span>
+						<em>lumesql shell · preview</em>
+					</div>
+<pre><code><span class="p">$</span> lumesql app.db
+<span class="p">lumesql&gt;</span> <span class="k">CREATE TABLE</span> users (
+     ...&gt;   id   <span class="t">INTEGER PRIMARY KEY</span>,
+     ...&gt;   name <span class="t">TEXT</span>
+     ...&gt; );
+<span class="p">lumesql&gt;</span> <span class="k">INSERT INTO</span> users <span class="k">VALUES</span>
+     ...&gt;   (<span class="n">1</span>, <span class="s">'ada'</span>), (<span class="n">2</span>, <span class="s">'linus'</span>);
+<span class="p">lumesql&gt;</span> <span class="k">SELECT</span> name <span class="k">FROM</span> users <span class="k">WHERE</span> id = <span class="n">2</span>;
+<span class="o">linus</span>
+<span class="p">lumesql&gt;</span> <span class="cursor"></span></code></pre>
+				</figure>
+			</section>
+
+			<section class="inside wrap">
+				<div class="inside-text">
+					<h2>Inside lumesql</h2>
+					<p>
+						A statement passes down through five layers, from SQL text to bytes in a file. Each
+						layer is small, has one job, and is documented as it is built.
+					</p>
+					<a class="link" href={to('internals/architecture/')}>Architecture overview</a>
+				</div>
+
+				<ol class="stack">
+					<li class="edge"><code>SELECT name FROM users WHERE id = 2;</code></li>
+					{layers.map((l, i) => (
+						<li>
+							<a href={to(l.href)}>
+								<span class="num">{String(i + 1).padStart(2, '0')}</span>
+								<span class="name">{l.name}</span>
+								<span class="role">{l.role}</span>
+								<span class="arrow" aria-hidden="true">→</span>
+							</a>
+						</li>
+					))}
+					<li class="edge"><code>app.db</code></li>
+				</ol>
+			</section>
+
+			<section class="explore wrap">
+				{sections.map((s) => (
+					<a href={to(s.href)}>
+						<strong>{s.title} <span aria-hidden="true">→</span></strong>
+						<span class="desc">{s.text}</span>
+					</a>
+				))}
+			</section>
+		</main>
+
+		<footer class="wrap">
+			<span>Copyright © 2026 - 2027 Yixiang Qiu. Released under the GPL-3.0-or-later.</span>
+			<a href={github}>GitHub</a>
+		</footer>
+
+		<script is:inline>
+			document.getElementById('theme').addEventListener('click', () => {
+				const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+				document.documentElement.dataset.theme = next;
+				localStorage.setItem('starlight-theme', next);
+			});
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--mono: 'Fira Code Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+		--term-bg: #0d1117;
+		--term-fg: #e6edf3;
+	}
+	[data-theme='dark'] {
+		--bg: #0d1117;
+		--fg: #e6edf3;
+		--muted: #9198a1;
+		--line: #262c36;
+		--raise: #151b23;
+		--accent: #f59e0b;
+		--accent-ink: #1f2328;
+		--term-bg: #151b23;
+	}
+	[data-theme='light'] {
+		--bg: #ffffff;
+		--fg: #1f2328;
+		--muted: #59636e;
+		--line: #e5e7eb;
+		--raise: #f6f8fa;
+		--accent: #b45309;
+		--accent-ink: #ffffff;
+	}
+	[data-theme='light'] .only-dark,
+	[data-theme='dark'] .only-light {
+		display: none;
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+	html {
+		background: var(--bg);
+		color: var(--fg);
+		font-family: var(--sans);
+		font-feature-settings: 'cv11', 'ss01';
+		-webkit-font-smoothing: antialiased;
+	}
+	body {
+		margin: 0;
+	}
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.wrap {
+		max-width: 72rem;
+		margin: 0 auto;
+		padding: 0 1.5rem;
+	}
+
+	/* nav */
+	.nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 4.5rem;
+	}
+	.brand img {
+		height: 1.6rem;
+		display: block;
+	}
+	.nav nav {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		font-size: 0.925rem;
+		color: var(--muted);
+	}
+	.nav nav a:hover,
+	.nav button:hover {
+		color: var(--fg);
+	}
+	@media (max-width: 30rem) {
+		.nav .wide {
+			display: none;
+		}
+	}
+	.nav button {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: inherit;
+		cursor: pointer;
+		display: flex;
+	}
+
+	/* hero */
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 3rem;
+		align-items: center;
+		padding-top: 4rem;
+		padding-bottom: 5rem;
+	}
+	@media (min-width: 60rem) {
+		.hero {
+			grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+			padding-top: 6rem;
+			padding-bottom: 7rem;
+		}
+	}
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0 1.5rem;
+		padding: 0.3rem 0.75rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: #f59e0b;
+		box-shadow: 0 0 0.6rem #f59e0b;
+	}
+	h1 {
+		font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+		text-wrap: balance;
+		line-height: 1.08;
+		letter-spacing: -0.035em;
+		font-weight: 650;
+		margin: 0;
+	}
+	.accent {
+		color: var(--accent);
+	}
+	.lead {
+		font-size: 1.125rem;
+		line-height: 1.65;
+		color: var(--muted);
+		max-width: 34rem;
+		margin: 1.5rem 0 2.25rem;
+	}
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 1.75rem;
+	}
+	.btn {
+		background: var(--fg);
+		color: var(--bg);
+		padding: 0.75rem 1.25rem;
+		border-radius: 0.5rem;
+		font-weight: 550;
+		font-size: 0.95rem;
+	}
+	.btn:hover {
+		opacity: 0.88;
+	}
+	.link {
+		font-weight: 550;
+		font-size: 0.95rem;
+		border-bottom: 1px solid var(--line);
+		padding-bottom: 0.15rem;
+	}
+	.link:hover {
+		border-color: var(--accent);
+	}
+
+	/* terminal */
+	.term {
+		margin: 0;
+		background: var(--term-bg);
+		color: var(--term-fg);
+		border: 1px solid var(--line);
+		border-radius: 0.75rem;
+		overflow: hidden;
+		box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.35);
+	}
+	.term-bar {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid rgb(255 255 255 / 0.08);
+	}
+	.term-bar span {
+		width: 0.65rem;
+		height: 0.65rem;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.15);
+	}
+	.term-bar em {
+		margin-left: auto;
+		font-style: normal;
+		font-size: 0.75rem;
+		color: #9198a1;
+	}
+	.term pre {
+		margin: 0;
+		padding: 1.25rem 1.25rem 1.5rem;
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		line-height: 1.75;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.term .p { color: #9198a1; }
+	.term .k { color: #f59e0b; }
+	.term .t { color: #7ee2b8; }
+	.term .n { color: #79c0ff; }
+	.term .s { color: #a5d6ff; }
+	.term .o { color: #e6edf3; font-weight: 600; }
+	.cursor {
+		display: inline-block;
+		width: 0.55rem;
+		height: 1.05em;
+		vertical-align: text-bottom;
+		background: #f59e0b;
+		animation: blink 1.1s steps(1) infinite;
+	}
+	@keyframes blink {
+		50% { opacity: 0; }
+	}
+
+	/* inside */
+	.inside {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		padding-top: 4rem;
+		padding-bottom: 5rem;
+		border-top: 1px solid var(--line);
+	}
+	@media (min-width: 60rem) {
+		.inside {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+			gap: 4rem;
+		}
+	}
+	h2 {
+		font-size: 1.75rem;
+		letter-spacing: -0.025em;
+		font-weight: 650;
+		margin: 0 0 1rem;
+	}
+	.inside-text p {
+		color: var(--muted);
+		line-height: 1.65;
+		margin: 0 0 1.5rem;
+	}
+	.stack {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.stack .edge {
+		text-align: center;
+		color: var(--muted);
+		font-size: 0.8rem;
+		padding: 0.25rem 0;
+	}
+	.stack .edge code {
+		font-family: var(--mono);
+	}
+	.stack a {
+		display: grid;
+		grid-template-columns: 2rem 9.5rem 1fr auto;
+		align-items: center;
+		gap: 1rem;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--line);
+		border-radius: 0.6rem;
+		background: var(--raise);
+		transition: border-color 0.15s, transform 0.15s;
+	}
+	.stack a:hover {
+		border-color: var(--accent);
+		transform: translateX(0.25rem);
+	}
+	.stack .num {
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		color: var(--accent);
+	}
+	.stack .name {
+		font-weight: 600;
+	}
+	.stack .role {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.stack .arrow {
+		color: var(--muted);
+	}
+	@media (max-width: 40rem) {
+		.stack a {
+			grid-template-columns: 2rem 1fr auto;
+		}
+		.stack .role {
+			display: none;
+		}
+	}
+
+	/* explore */
+	.explore {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: 2rem;
+		padding-top: 3.5rem;
+		padding-bottom: 4.5rem;
+		border-top: 1px solid var(--line);
+	}
+	.explore a {
+		display: grid;
+		align-content: start;
+		gap: 0.4rem;
+	}
+	.explore strong {
+		font-weight: 600;
+	}
+	.explore a:hover strong {
+		color: var(--accent);
+	}
+	.explore .desc {
+		color: var(--muted);
+		font-size: 0.925rem;
+		line-height: 1.55;
+	}
+
+	footer {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+		padding-top: 2rem;
+		padding-bottom: 3rem;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+	footer a:hover {
+		color: var(--fg);
+	}
+</style>

@@ -1,0 +1,13 @@
+# build output
+build/
+compile_commands.json
+.cache/
+
+# docs
+docs/node_modules/
+docs/.astro/
+
+# local
+CLAUDE.md
+plan/
+.DS_Store
