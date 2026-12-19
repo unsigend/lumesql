@@ -2,13 +2,98 @@
 # Copyright (C) 2026 - 2027 Yixiang Qiu. All rights reserved.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+MKDIR     := mk
+SCRIPTDIR := scripts
+
+include $(MKDIR)/config.mk
+include $(MKDIR)/toolchain.mk
+
+BUILDDIR := build/$(OS)
+OBJDIR   := $(BUILDDIR)/obj
+DEPDIR   := $(BUILDDIR)/dep
+LIBDIR   := $(BUILDDIR)/lib
+BINDIR   := $(BUILDDIR)/bin
+
+SRCDIR   := src
+INCDIR   := include
+SHELLDIR := $(SRCDIR)/shell
+TESTDIR  := test
+
+# Library: everything under src/ except the shell. Shell: src/shell/.
+LIB_SRCS   := $(filter-out $(SHELLDIR)/%, $(shell find $(SRCDIR) -name '*.cpp' 2>/dev/null))
+SHELL_SRCS := $(shell find $(SHELLDIR) -name '*.cpp' 2>/dev/null)
+LIB_OBJS   := $(patsubst %.cpp, $(OBJDIR)/%.o, $(LIB_SRCS))
+SHELL_OBJS := $(patsubst %.cpp, $(OBJDIR)/%.o, $(SHELL_SRCS))
+DEPS       := $(patsubst $(OBJDIR)/%.o, $(DEPDIR)/%.d, $(LIB_OBJS) $(SHELL_OBJS))
+
+FMT_SRCS := $(shell find $(INCDIR) $(SRCDIR) $(TESTDIR) \
+                    \( -name '*.cpp' -o -name '*.hpp' \) 2>/dev/null)
+
+STATIC_LIB := $(LIBDIR)/lib$(NAME).a
+SHELL_BIN  := $(BINDIR)/$(NAME)
+
+-include $(DEPS)
+
+$(OBJDIR)/%.o: %.cpp
+	@mkdir -p $(dir $@) $(dir $(DEPDIR)/$*.d)
+	@$(CXX) $(CXXFLAGS) -MMD -MP -MF $(DEPDIR)/$*.d -MT $@ -c $< -o $@
+	@echo "  CXX   $<"
+
+$(STATIC_LIB): $(LIB_OBJS)
+	@mkdir -p $(dir $@)
+	@rm -f $@
+	@$(AR) $(ARFLAGS) $@ $^
+	@echo "  AR    $@"
+
+$(SHELL_BIN): $(SHELL_OBJS) $(STATIC_LIB)
+	@mkdir -p $(dir $@)
+	@$(CXX) $(LDFLAGS) -o $@ $(SHELL_OBJS) $(STATIC_LIB)
+	@echo "  LD    $@"
+
+.PHONY: all lib shell run test fmt fmt-check line clang doc doc-html clean version help
+.DEFAULT_GOAL := help
+
+all: lib shell
+
+ifeq ($(LIB_SRCS),)
+lib:
+	@echo "  SKIP  lib: no sources in $(SRCDIR)/"
+else
+lib: $(STATIC_LIB)
+endif
+
+ifeq ($(SHELL_SRCS),)
+shell:
+	@echo "  SKIP  shell: no sources in $(SHELLDIR)/"
+else
+shell: $(SHELL_BIN)
+endif
+
+run: shell
+	@./$(SHELL_BIN) $(ARGS)
+
+test:
+	@echo "  TEST  no tests yet"
+
+fmt:
+	@$(if $(FMT_SRCS), $(CLANG_FORMAT) -i $(FMT_SRCS))
+	@echo "  FMT   $(words $(FMT_SRCS)) files"
+
+fmt-check:
+	@$(if $(FMT_SRCS), $(CLANG_FORMAT) --dry-run -Werror $(FMT_SRCS))
+	@echo "  FMT   $(words $(FMT_SRCS)) files ok"
+
+line:
+	@$(PYTHON) $(SCRIPTDIR)/linecount.py
+
+clang:
+	@$(MAKE) --no-print-directory clean
+	@bear -- $(MAKE) --no-print-directory all
+
 DOCDIR  := docs
 DOCOUT  := build/docs
 DOCPORT ?= 4321
 NPM     ?= npm
-
-.PHONY: doc doc-html clean help
-.DEFAULT_GOAL := help
 
 $(DOCDIR)/node_modules/.stamp: $(DOCDIR)/package.json $(DOCDIR)/package-lock.json
 	@cd $(DOCDIR) && $(NPM) ci --silent --no-audit --no-fund
@@ -22,16 +107,32 @@ doc-html: $(DOCDIR)/node_modules/.stamp
 	@echo "  DOC   $(DOCOUT)/index.html"
 
 clean:
-	@rm -rf build
+	@rm -rf $(BUILDDIR)
+
+version:
+	@echo "$(NAME) v$(VERSION)"
 
 help:
-	@echo "lumesql - A minimal SQL database engine in modern C++"
+	@echo "$(NAME) - A minimal SQL database engine in modern C++ v$(VERSION)"
 	@echo "Copyright (C) 2026 - 2027 Yixiang Qiu. All rights reserved."
 	@echo ""
 	@echo "USAGE:"
+	@echo "    make all                 - build the library and the shell"
+	@echo "    make lib                 - build lib$(NAME).a"
+	@echo "    make shell               - build the $(NAME) shell"
+	@echo "    make run ARGS=<args>     - build and run the shell"
+	@echo "    make DEBUG=0 <target>    - optimized build (default: DEBUG=1, -O0 -g3, $(SAN))"
+	@echo "    make test                - run the tests"
+	@echo ""
+	@echo "    make fmt                 - format sources with clang-format"
+	@echo "    make fmt-check           - check formatting without changing files"
+	@echo "    make line                - count source and header lines"
+	@echo "    make clang               - generate compile_commands.json"
+	@echo ""
 	@echo "    make doc                 - serve the docs at localhost:$(DOCPORT) with live reload"
 	@echo "    make doc-html            - build the docs into $(DOCOUT)"
 	@echo ""
 	@echo "    make clean               - clean the build directory"
+	@echo "    make version             - show the version"
 	@echo "    make help                - show this help message"
 	@echo ""

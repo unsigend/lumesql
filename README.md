@@ -1,14 +1,21 @@
+<br>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img src="assets/logo-light.svg" alt="lumesql" width="420">
+    <img src="assets/logo-light.svg" alt="lumesql" width="360">
   </picture>
 </p>
 
+<br>
+
 <p align="center">
-  A minimal SQL database engine written in modern C++, built to understand
-  how a database works from the inside.
+  <b>A minimal SQL database engine written in modern C++.</b>
+  <br>
+  Built to understand how a database works from the inside.
 </p>
+
+<br>
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-early%20development-f59e0b" alt="status">
@@ -16,6 +23,8 @@
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey" alt="platform">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/unsigend/lumesql?color=green" alt="license"></a>
 </p>
+
+<br>
 
 ---
 
@@ -45,15 +54,42 @@ lumesql follows the layered design of SQLite.
 
 Requires a C++23 compiler (Clang 18+ or GCC 14+) and GNU Make. Node.js 20+ is needed only for the docs.
 
-Build targets for the library, the shell and the tests come with the first source code.
+```sh
+make all            # library and shell, debug build with ASan and UBSan
+make DEBUG=0 all    # optimized build
+make run            # build and start the shell
+```
+
+Output goes to `build/<os>/`: `lib/liblumesql.a` and `bin/lumesql`.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `include/lumesql/` | Public headers |
+| `src/` | Engine sources and private headers |
+| `src/shell/` | The `lumesql` shell |
+| `test/` | Tests |
+| `docs/` | Documentation site |
 
 ## Make targets
 
 | Target | Description |
 |---|---|
+| `make all` | Build the library and the shell |
+| `make lib` | Build `liblumesql.a` |
+| `make shell` | Build the `lumesql` shell |
+| `make run ARGS=<args>` | Build and run the shell |
+| `make DEBUG=0 <target>` | Optimized build. Default is `DEBUG=1`: `-O0 -g3` with sanitizers (`SAN=address,undefined`) |
+| `make test` | Run the tests |
+| `make fmt` | Format sources with clang-format |
+| `make fmt-check` | Check formatting without changing files |
+| `make line` | Count source and header lines |
+| `make clang` | Generate `compile_commands.json` |
 | `make doc` | Serve the docs at `localhost:4321` with live reload |
 | `make doc-html` | Build the docs into `build/docs` |
-| `make clean` | Remove `build/` |
+| `make clean` | Remove `build/<os>/` |
+| `make version` | Print the version |
 
 ## Documentation
 
