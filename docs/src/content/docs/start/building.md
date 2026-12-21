@@ -9,7 +9,7 @@ sidebar:
 
 - A C++23 compiler: Clang 18+ or GCC 14+.
 - GNU Make.
-- Node.js 20+, only for the documentation.
+- Node.js 22+, only for the documentation.
 
 ## Build
 

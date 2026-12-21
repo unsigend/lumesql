@@ -52,7 +52,7 @@ lumesql follows the layered design of SQLite.
 
 ## Build
 
-Requires a C++23 compiler (Clang 18+ or GCC 14+) and GNU Make. Node.js 20+ is needed only for the docs.
+Requires a C++23 compiler (Clang 18+ or GCC 14+) and GNU Make. Node.js 22+ is needed only for the docs.
 
 ```sh
 make all            # library and shell, debug build with ASan and UBSan
@@ -93,7 +93,7 @@ Output goes to `build/<os>/`: `lib/liblumesql.a` and `bin/lumesql`.
 
 ## Documentation
 
-The docs live in [`docs/`](docs/) and are built with [Astro Starlight](https://starlight.astro.build/). Run `make doc` to browse them locally.
+Read it at [lumesql.yixiangqiu.dev](https://lumesql.yixiangqiu.dev/). The sources live in [`docs/`](docs/) and are built with [Astro Starlight](https://starlight.astro.build/). Run `make doc` to browse them locally. Every push to `main` that changes `docs/` deploys them to GitHub Pages.
 
 ## License
 

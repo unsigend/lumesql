@@ -5,6 +5,7 @@ import starlight from '@astrojs/starlight';
 const github = 'https://github.com/unsigend/lumesql';
 
 export default defineConfig({
+	site: 'https://lumesql.yixiangqiu.dev',
 	outDir: '../build/docs',
 	integrations: [
 		starlight({
