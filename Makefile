@@ -60,9 +60,12 @@ $(STATIC_LIB): $(LIB_OBJS)
 	@$(AR) $(ARFLAGS) $@ $^
 	@echo "  AR    $@"
 
-$(SHELL_BIN): $(SHELL_OBJS) $(STATIC_LIB)
+# Link the library only once it has sources: an empty archive is an error.
+SHELL_LIBS := $(if $(LIB_SRCS),$(STATIC_LIB))
+
+$(SHELL_BIN): $(SHELL_OBJS) $(SHELL_LIBS)
 	@mkdir -p $(dir $@)
-	@$(CXX) $(LDFLAGS) -o $@ $(SHELL_OBJS) $(STATIC_LIB)
+	@$(CXX) $(LDFLAGS) -o $@ $(SHELL_OBJS) $(SHELL_LIBS)
 	@echo "  LD    $@"
 
 .PHONY: all lib shell run test fmt fmt-check line clang doc doc-html clean version help
