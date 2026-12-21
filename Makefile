@@ -32,7 +32,22 @@ FMT_SRCS := $(shell find $(INCDIR) $(SRCDIR) $(TESTDIR) \
 STATIC_LIB := $(LIBDIR)/lib$(NAME).a
 SHELL_BIN  := $(BINDIR)/$(NAME)
 
+# Generated headers: written into the source tree, git-ignored, kept by clean.
+VERSION_HPP := $(INCDIR)/$(NAME)/version.hpp
+GEN_HDRS    := $(VERSION_HPP)
+
 -include $(DEPS)
+
+$(VERSION_HPP): $(VERSION_HPP).in $(MKDIR)/config.mk
+	@sed -e 's/@VERSION_MAJOR@/$(VERSION_MAJOR)/g' \
+	     -e 's/@VERSION_MINOR@/$(VERSION_MINOR)/g' \
+	     -e 's/@VERSION_PATCH@/$(VERSION_PATCH)/g' \
+	     -e 's/@VERSION@/$(VERSION)/g' $< > $@
+	@echo "  GEN   $@"
+
+# Order-only: generate before the first compile. Later changes reach objects
+# through the dependency files.
+$(LIB_OBJS) $(SHELL_OBJS): | $(GEN_HDRS)
 
 $(OBJDIR)/%.o: %.cpp
 	@mkdir -p $(dir $@) $(dir $(DEPDIR)/$*.d)
@@ -53,7 +68,7 @@ $(SHELL_BIN): $(SHELL_OBJS) $(STATIC_LIB)
 .PHONY: all lib shell run test fmt fmt-check line clang doc doc-html clean version help
 .DEFAULT_GOAL := help
 
-all: lib shell
+all: $(GEN_HDRS) lib shell
 
 ifeq ($(LIB_SRCS),)
 lib:
