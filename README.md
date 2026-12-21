@@ -18,13 +18,18 @@
 <br>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-early%20development-f59e0b" alt="status">
+  <a href="https://lumesql.yixiangqiu.dev/"><img src="https://img.shields.io/github/actions/workflow/status/unsigend/lumesql/docs.yml?branch=main&label=docs" alt="docs"></a>
+  <a href="mk/config.mk"><img src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funsigend%2Flumesql%2Fmain%2Fmk%2Fconfig.mk&search=VERSION_MAJOR%5Cs%2A%3A%3D%5Cs%2A%28%5Cd%2B%29%5Cs%2BVERSION_MINOR%5Cs%2A%3A%3D%5Cs%2A%28%5Cd%2B%29%5Cs%2BVERSION_PATCH%5Cs%2A%3A%3D%5Cs%2A%28%5Cd%2B%29&replace=%241.%242.%243&label=version&color=blue" alt="version"></a>
   <img src="https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus&logoColor=white" alt="C++23">
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey" alt="platform">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/unsigend/lumesql?color=green" alt="license"></a>
 </p>
 
-<br>
+<p align="center">
+  <a href="https://lumesql.yixiangqiu.dev/">Documentation</a> ·
+  <a href="https://lumesql.yixiangqiu.dev/internals/architecture/">Internals</a> ·
+  <a href="https://github.com/unsigend/lumesql">Source</a>
+</p>
 
 ---
 
@@ -93,7 +98,9 @@ Output goes to `build/<os>/`: `lib/liblumesql.a` and `bin/lumesql`.
 
 ## Documentation
 
-Read it at [lumesql.yixiangqiu.dev](https://lumesql.yixiangqiu.dev/). The sources live in [`docs/`](docs/) and are built with [Astro Starlight](https://starlight.astro.build/). Run `make doc` to browse them locally. Every push to `main` that changes `docs/` deploys them to GitHub Pages.
+Guides and one design page per layer: **<https://lumesql.yixiangqiu.dev/>**
+
+Serve it locally with `make doc`.
 
 ## License
 
