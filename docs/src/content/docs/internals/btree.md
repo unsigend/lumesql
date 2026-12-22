@@ -2,7 +2,7 @@
 title: B-tree
 description: How tables and indexes are stored.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 :::note[Planned]

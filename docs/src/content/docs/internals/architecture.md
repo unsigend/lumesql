@@ -13,7 +13,7 @@ lumesql follows the layered design of SQLite. A SQL statement passes from the fr
 | [Virtual machine](../vm/) | Runs the compiled program. |
 | [B-tree](../btree/) | Stores tables and indexes as trees of pages. |
 | [Pager](../pager/) | Reads, caches and writes fixed-size pages. Handles transactions. |
-| OS interface | File access and locking. |
+| [OS interface](../os-interface/) | File access and locking. |
 
 :::note[Planned]
 A diagram of the layers and the path of a query through them.

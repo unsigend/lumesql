@@ -5,6 +5,26 @@ sidebar:
   order: 3
 ---
 
+Unit tests use GoogleTest and live in `test/`, one `<name>_test.cpp` per component. The engine itself does not depend on it.
+
+```sh
+make test                                  # build and run all tests
+make test ARGS=--gtest_filter='version.*'  # run one group
+```
+
+Debug builds run the tests with ASan and UBSan. GoogleTest is found in Homebrew's prefix or the system paths. Set `GTEST_PREFIX` for any other location.
+
+## CI
+
+Every push to `main` and every pull request builds the project and runs the tests, once in debug mode and once in release mode:
+
+| System | Compilers |
+|---|---|
+| Linux, in the `lumesql` Docker image | GCC 14, Clang 19 |
+| macOS | Apple Clang |
+
+A separate job checks formatting. `make docker-test` runs the Linux tests locally, in the same image. See `.github/workflows/ci.yml`.
+
 :::note[Planned]
-Unit tests, SQL logic tests and how to run them.
+SQL tests, crash tests and benchmarks.
 :::

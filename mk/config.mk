@@ -11,3 +11,8 @@ VERSION       := $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)
 # DEBUG=1: -O0 -g3 with sanitizers. DEBUG=0: optimized release build.
 DEBUG ?= 1
 SAN   ?= address,undefined
+MODE  := $(if $(filter 1,$(DEBUG)),debug,release)
+
+# Docker image and container name. DOCKER_CXX: g++-14 or clang++-19.
+DOCKER_IMAGE := $(NAME)
+DOCKER_CXX   ?= g++-14

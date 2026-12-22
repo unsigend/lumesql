@@ -2,7 +2,7 @@
 title: Pager
 description: Page cache and transactions.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 :::note[Planned]

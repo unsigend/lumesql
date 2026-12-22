@@ -40,6 +40,18 @@ body {
 	border-radius: 0.3em;
 }
 
+/* Function names in headings: plain code font, no box. */
+.sl-markdown-content :is(h2, h3, h4) code {
+	padding: 0;
+	background: none;
+}
+
+/* Ligatures off, so C++ operators stay literal. */
+.sl-markdown-content :is(code, pre) {
+	font-variant-ligatures: none;
+	font-feature-settings: 'liga' 0, 'calt' 0;
+}
+
 .hero img {
 	max-width: 11rem;
 }

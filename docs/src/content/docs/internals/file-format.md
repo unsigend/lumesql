@@ -2,7 +2,7 @@
 title: File format
 description: The on-disk layout of a lumesql database file.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 :::note[Planned]

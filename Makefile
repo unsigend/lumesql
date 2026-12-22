@@ -8,7 +8,8 @@ SCRIPTDIR := scripts
 include $(MKDIR)/config.mk
 include $(MKDIR)/toolchain.mk
 
-BUILDDIR := build/$(OS)
+# One directory per mode, so debug and release objects never mix.
+BUILDDIR := build/$(OS)/$(MODE)
 OBJDIR   := $(BUILDDIR)/obj
 DEPDIR   := $(BUILDDIR)/dep
 LIBDIR   := $(BUILDDIR)/lib
@@ -24,13 +25,16 @@ LIB_SRCS   := $(filter-out $(SHELLDIR)/%, $(shell find $(SRCDIR) -name '*.cpp' 2
 SHELL_SRCS := $(shell find $(SHELLDIR) -name '*.cpp' 2>/dev/null)
 LIB_OBJS   := $(patsubst %.cpp, $(OBJDIR)/%.o, $(LIB_SRCS))
 SHELL_OBJS := $(patsubst %.cpp, $(OBJDIR)/%.o, $(SHELL_SRCS))
-DEPS       := $(patsubst $(OBJDIR)/%.o, $(DEPDIR)/%.d, $(LIB_OBJS) $(SHELL_OBJS))
+TEST_SRCS  := $(shell find $(TESTDIR) -name '*.cpp' 2>/dev/null)
+TEST_OBJS  := $(patsubst %.cpp, $(OBJDIR)/%.o, $(TEST_SRCS))
+DEPS       := $(patsubst $(OBJDIR)/%.o, $(DEPDIR)/%.d, $(LIB_OBJS) $(SHELL_OBJS) $(TEST_OBJS))
 
 FMT_SRCS := $(shell find $(INCDIR) $(SRCDIR) $(TESTDIR) \
                     \( -name '*.cpp' -o -name '*.hpp' \) 2>/dev/null)
 
 STATIC_LIB := $(LIBDIR)/lib$(NAME).a
 SHELL_BIN  := $(BINDIR)/$(NAME)
+TEST_BIN   := $(BINDIR)/$(NAME)_test
 
 # Generated headers: written into the source tree, git-ignored, kept by clean.
 VERSION_HPP := $(INCDIR)/$(NAME)/version.hpp
@@ -47,7 +51,9 @@ $(VERSION_HPP): $(VERSION_HPP).in $(MKDIR)/config.mk
 
 # Order-only: generate before the first compile. Later changes reach objects
 # through the dependency files.
-$(LIB_OBJS) $(SHELL_OBJS): | $(GEN_HDRS)
+$(LIB_OBJS) $(SHELL_OBJS) $(TEST_OBJS): | $(GEN_HDRS)
+
+$(TEST_OBJS): CXXFLAGS += $(GTEST_CXXFLAGS)
 
 $(OBJDIR)/%.o: %.cpp
 	@mkdir -p $(dir $@) $(dir $(DEPDIR)/$*.d)
@@ -61,14 +67,19 @@ $(STATIC_LIB): $(LIB_OBJS)
 	@echo "  AR    $@"
 
 # Link the library only once it has sources: an empty archive is an error.
-SHELL_LIBS := $(if $(LIB_SRCS),$(STATIC_LIB))
+LINK_LIBS := $(if $(LIB_SRCS),$(STATIC_LIB))
 
-$(SHELL_BIN): $(SHELL_OBJS) $(SHELL_LIBS)
+$(SHELL_BIN): $(SHELL_OBJS) $(LINK_LIBS)
 	@mkdir -p $(dir $@)
-	@$(CXX) $(LDFLAGS) -o $@ $(SHELL_OBJS) $(SHELL_LIBS)
+	@$(CXX) $(LDFLAGS) -o $@ $(SHELL_OBJS) $(LINK_LIBS)
 	@echo "  LD    $@"
 
-.PHONY: all lib shell run test fmt fmt-check line clang doc doc-html clean version help
+$(TEST_BIN): $(TEST_OBJS) $(LINK_LIBS)
+	@mkdir -p $(dir $@)
+	@$(CXX) $(LDFLAGS) -o $@ $(TEST_OBJS) $(LINK_LIBS) $(GTEST_LDLIBS)
+	@echo "  LD    $@"
+
+.PHONY: all lib shell run test fmt fmt-check line clang doc doc-html docker docker-image docker-test clean version help
 .DEFAULT_GOAL := help
 
 all: $(GEN_HDRS) lib shell
@@ -90,8 +101,9 @@ endif
 run: shell
 	@./$(SHELL_BIN) $(ARGS)
 
-test:
-	@echo "  TEST  no tests yet"
+test: $(TEST_BIN)
+	@echo "  TEST  $(TEST_BIN)"
+	@./$(TEST_BIN) --gtest_brief=1 $(ARGS)
 
 fmt:
 	@$(if $(FMT_SRCS), $(CLANG_FORMAT) -i $(FMT_SRCS))
@@ -124,8 +136,26 @@ doc-html: $(DOCDIR)/node_modules/.stamp
 	@cd $(DOCDIR) && $(NPM) run --silent build >/dev/null
 	@echo "  DOC   $(DOCOUT)/index.html"
 
+docker-image:
+	@docker build -t $(DOCKER_IMAGE) \
+		--build-arg UID=$$(id -u) --build-arg GID=$$(id -g) - < Dockerfile
+
+DOCKER_RUN := docker run --rm --hostname $(DOCKER_IMAGE) \
+              --cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
+              -v "$(CURDIR)":/$(NAME) -w /$(NAME)
+
+docker: docker-image
+	@$(DOCKER_RUN) -it --name $(DOCKER_IMAGE) $(DOCKER_IMAGE)
+
+# One directory and container per compiler and mode, so runs can go in parallel.
+# Container: lumesql-test-gxx-14-debug.
+docker-test: docker-image
+	@$(DOCKER_RUN) --name $(DOCKER_IMAGE)-test-$(subst ++,xx,$(DOCKER_CXX))-$(MODE) $(DOCKER_IMAGE) \
+		make CXX=$(DOCKER_CXX) DEBUG=$(DEBUG) SAN=$(SAN) \
+		     BUILDDIR=build/linux/$(DOCKER_CXX)/$(MODE) all test
+
 clean:
-	@rm -rf $(BUILDDIR)
+	@rm -rf build/$(OS)
 
 version:
 	@echo "$(NAME) v$(VERSION)"
@@ -140,12 +170,16 @@ help:
 	@echo "    make shell               - build the $(NAME) shell"
 	@echo "    make run ARGS=<args>     - build and run the shell"
 	@echo "    make DEBUG=0 <target>    - optimized build (default: DEBUG=1, -O0 -g3, $(SAN))"
-	@echo "    make test                - run the tests"
+	@echo "    make test                - build and run the tests"
 	@echo ""
 	@echo "    make fmt                 - format sources with clang-format"
 	@echo "    make fmt-check           - check formatting without changing files"
 	@echo "    make line                - count source and header lines"
 	@echo "    make clang               - generate compile_commands.json"
+	@echo ""
+	@echo "    make docker              - build the image and open a Linux shell with the repo mounted"
+	@echo "    make docker-test         - build and test on Linux (DEBUG=0, DOCKER_CXX=clang++-19)"
+	@echo "    make docker-image        - build the $(DOCKER_IMAGE) image"
 	@echo ""
 	@echo "    make doc                 - serve the docs at localhost:$(DOCPORT) with live reload"
 	@echo "    make doc-html            - build the docs into $(DOCOUT)"

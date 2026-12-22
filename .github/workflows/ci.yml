@@ -1,0 +1,70 @@
+# lumesql - A minimal SQL database engine in modern C++
+# Copyright (C) 2026 - 2027 Yixiang Qiu. All rights reserved.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Build and test on Linux and macOS, in debug (ASan, UBSan) and release mode.
+# Linux runs in the lumesql image: `make docker-test` does the same locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: test (Linux, ${{ matrix.cxx }}, ${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx: [g++-14, clang++-19]
+        mode: [debug, release]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: make docker-image
+
+      - name: Test
+        run: make docker-test DOCKER_CXX=${{ matrix.cxx }} DEBUG=${{ matrix.mode == 'debug' && '1' || '0' }}
+
+  macos:
+    name: test (macOS, Apple Clang, ${{ matrix.mode }})
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [debug, release]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install GoogleTest
+        run: brew install googletest
+
+      - name: Test
+        run: make DEBUG=${{ matrix.mode == 'debug' && '1' || '0' }} all test
+
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pinned: other versions may format differently.
+      - name: Install clang-format
+        run: pipx install clang-format==23.1.8
+
+      - name: Check
+        run: make fmt-check

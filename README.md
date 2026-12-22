@@ -18,6 +18,7 @@
 <br>
 
 <p align="center">
+  <a href="https://github.com/unsigend/lumesql/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/unsigend/lumesql/ci.yml?branch=main&label=CI" alt="CI"></a>
   <a href="https://lumesql.yixiangqiu.dev/"><img src="https://img.shields.io/github/actions/workflow/status/unsigend/lumesql/docs.yml?branch=main&label=docs" alt="docs"></a>
   <a href="mk/config.mk"><img src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funsigend%2Flumesql%2Fmain%2Fmk%2Fconfig.mk&search=VERSION_MAJOR%5Cs%2A%3A%3D%5Cs%2A%28%5Cd%2B%29%5Cs%2BVERSION_MINOR%5Cs%2A%3A%3D%5Cs%2A%28%5Cd%2B%29%5Cs%2BVERSION_PATCH%5Cs%2A%3A%3D%5Cs%2A%28%5Cd%2B%29&replace=%241.%242.%243&label=version&color=blue" alt="version"></a>
   <img src="https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus&logoColor=white" alt="C++23">
@@ -57,7 +58,7 @@ lumesql follows the layered design of SQLite.
 
 ## Build
 
-Requires a C++23 compiler (Clang 18+ or GCC 14+) and GNU Make. Node.js 22+ is needed only for the docs.
+Requires a C++23 compiler (Clang 19+ or GCC 14+) and GNU Make. Node.js 22+ is needed only for the docs.
 
 ```sh
 make all            # library and shell, debug build with ASan and UBSan
@@ -65,7 +66,7 @@ make DEBUG=0 all    # optimized build
 make run            # build and start the shell
 ```
 
-Output goes to `build/<os>/`: `lib/liblumesql.a` and `bin/lumesql`.
+Output goes to `build/<os>/<mode>/`, where `<mode>` is `debug` or `release`: `lib/liblumesql.a` and `bin/lumesql`.
 
 ## Layout
 
@@ -86,11 +87,14 @@ Output goes to `build/<os>/`: `lib/liblumesql.a` and `bin/lumesql`.
 | `make shell` | Build the `lumesql` shell |
 | `make run ARGS=<args>` | Build and run the shell |
 | `make DEBUG=0 <target>` | Optimized build. Default is `DEBUG=1`: `-O0 -g3` with sanitizers (`SAN=address,undefined`) |
-| `make test` | Run the tests |
+| `make test` | Build and run the tests |
 | `make fmt` | Format sources with clang-format |
 | `make fmt-check` | Check formatting without changing files |
 | `make line` | Count source and header lines |
 | `make clang` | Generate `compile_commands.json` |
+| `make docker` | Build the image and open a Linux shell with the repo mounted |
+| `make docker-test` | Build and test on Linux. Options: `DEBUG=0`, `DOCKER_CXX=clang++-19` |
+| `make docker-image` | Build the `lumesql` image |
 | `make doc` | Serve the docs at `localhost:4321` with live reload |
 | `make doc-html` | Build the docs into `build/docs` |
 | `make clean` | Remove `build/<os>/` |

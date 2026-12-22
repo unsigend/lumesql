@@ -16,9 +16,9 @@
  */
 
 #include "cmd.hpp"
+#include "lumesql/version.hpp"
 
 #include <iostream>
-#include <lumesql/version.hpp>
 #include <print>
 #include <ranges>
 #include <span>

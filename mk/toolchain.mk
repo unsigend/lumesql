@@ -10,6 +10,13 @@ PYTHON := python3
 CLANG_FORMAT ?= $(or $(shell command -v clang-format 2>/dev/null), \
                      $(wildcard /opt/homebrew/opt/llvm/bin/clang-format), clang-format)
 
+# GoogleTest, for the tests only: Homebrew's prefix, else the system paths.
+GTEST_PREFIX ?= $(patsubst %/include/gtest/gtest.h,%,$(firstword \
+                  $(wildcard /opt/homebrew/opt/googletest/include/gtest/gtest.h \
+                             /usr/local/opt/googletest/include/gtest/gtest.h)))
+GTEST_CXXFLAGS := $(if $(GTEST_PREFIX),-isystem $(GTEST_PREFIX)/include)
+GTEST_LDLIBS   := $(if $(GTEST_PREFIX),-L$(GTEST_PREFIX)/lib) -lgtest -lgtest_main -pthread
+
 OS := $(shell uname -s | tr A-Z a-z)
 
 CXXFLAGS_WARN := -Wall -Wextra -Wpedantic -Werror

@@ -2,7 +2,7 @@
 title: Transactions
 description: Atomicity, isolation and durability.
 sidebar:
-  order: 7
+  order: 8
 ---
 
 :::note[Planned]
