@@ -8,9 +8,11 @@ sidebar:
 Unit tests use GoogleTest and live in `test/`, one `<name>_test.cpp` per component. The engine itself does not depend on it.
 
 ```sh
-make test                                  # build and run all tests
-make test ARGS=--gtest_filter='version.*'  # run one group
+make test          # build and run all tests
+make test-pager    # only the pager tests
 ```
+
+`make test-<name>` builds and runs `test/<name>_*.cpp`. Every `<name>_test.cpp` gets such a target automatically, and `make help` lists them. Only that module's tests are compiled and linked, so it works while the tests of other modules do not build yet.
 
 Debug builds run the tests with ASan and UBSan. GoogleTest is found in Homebrew's prefix or the system paths. Set `GTEST_PREFIX` for any other location.
 

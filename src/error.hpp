@@ -21,9 +21,16 @@ namespace lumesql
 {
 
 enum class error {
+    unimplemented,
+
+    /* File I/O errors */
     cannot_open,  /* wrong file path or no permission */
     io,           /* read, write or sync failed */
     partial_read, /* read less than expected */
+
+    /* Pager Errors */
+    not_a_db, /* not a valid database file */
+    corrupt,  /* page id out of range or file is shorter than page count */
 };
 
 } // namespace lumesql

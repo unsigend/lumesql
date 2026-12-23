@@ -18,8 +18,9 @@ sidebar:
 make all            # library and shell, debug build with ASan and UBSan
 make DEBUG=0 all    # optimized build
 make run            # build and start the shell
-make test           # build and run the tests
-make DEBUG=0 test   # the same, optimized build
+make test           # build and run all tests
+make test-pager     # only the tests of one module
+make DEBUG=0 test   # all tests, optimized build
 ```
 
 | Output | Path |

@@ -36,6 +36,9 @@ STATIC_LIB := $(LIBDIR)/lib$(NAME).a
 SHELL_BIN  := $(BINDIR)/$(NAME)
 TEST_BIN   := $(BINDIR)/$(NAME)_test
 
+# Test modules: test/pager_test.cpp gives test-pager.
+TEST_MODULES := $(sort $(patsubst $(TESTDIR)/%_test.cpp, %, $(filter %_test.cpp, $(TEST_SRCS))))
+
 # Generated headers: written into the source tree, git-ignored, kept by clean.
 VERSION_HPP := $(INCDIR)/$(NAME)/version.hpp
 GEN_HDRS    := $(VERSION_HPP)
@@ -105,6 +108,21 @@ test: $(TEST_BIN)
 	@echo "  TEST  $(TEST_BIN)"
 	@./$(TEST_BIN) --gtest_brief=1 $(ARGS)
 
+# test-<name>: a separate program with only test/<name>_*.cpp. It needs just the
+# parts of the library it uses, so it links while other layers are unfinished.
+define TEST_MODULE_RULES
+$(TEST_BIN)_$(1): $(patsubst %.cpp, $(OBJDIR)/%.o, $(filter $(TESTDIR)/$(1)_%, $(TEST_SRCS))) $(LINK_LIBS)
+	@mkdir -p $$(dir $$@)
+	@$$(CXX) $$(LDFLAGS) -o $$@ $$^ $$(GTEST_LDLIBS)
+	@echo "  LD    $$@"
+
+.PHONY: test-$(1)
+test-$(1): $(TEST_BIN)_$(1)
+	@echo "  TEST  $$<"
+	@./$$< --gtest_brief=1 $$(ARGS)
+endef
+$(foreach module,$(TEST_MODULES),$(eval $(call TEST_MODULE_RULES,$(module))))
+
 fmt:
 	@$(if $(FMT_SRCS), $(CLANG_FORMAT) -i $(FMT_SRCS))
 	@echo "  FMT   $(words $(FMT_SRCS)) files"
@@ -170,7 +188,8 @@ help:
 	@echo "    make shell               - build the $(NAME) shell"
 	@echo "    make run ARGS=<args>     - build and run the shell"
 	@echo "    make DEBUG=0 <target>    - optimized build (default: DEBUG=1, -O0 -g3, $(SAN))"
-	@echo "    make test                - build and run the tests"
+	@echo "    make test                - build and run all tests"
+	@echo "    make test-<name>         - build and run one module: $(TEST_MODULES)"
 	@echo ""
 	@echo "    make fmt                 - format sources with clang-format"
 	@echo "    make fmt-check           - check formatting without changing files"

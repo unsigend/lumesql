@@ -87,7 +87,8 @@ Output goes to `build/<os>/<mode>/`, where `<mode>` is `debug` or `release`: `li
 | `make shell` | Build the `lumesql` shell |
 | `make run ARGS=<args>` | Build and run the shell |
 | `make DEBUG=0 <target>` | Optimized build. Default is `DEBUG=1`: `-O0 -g3` with sanitizers (`SAN=address,undefined`) |
-| `make test` | Build and run the tests |
+| `make test` | Build and run all tests |
+| `make test-<name>` | Build and run the tests of one module, `test/<name>_*.cpp`. Example: `make test-pager` |
 | `make fmt` | Format sources with clang-format |
 | `make fmt-check` | Check formatting without changing files |
 | `make line` | Count source and header lines |

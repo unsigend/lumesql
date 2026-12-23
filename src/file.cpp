@@ -123,9 +123,7 @@ std::expected<std::uint64_t, error> file::size() const
     return static_cast<std::uint64_t>(st.st_size);
 }
 
-file::file(file&& other) noexcept : fd_(std::exchange(other.fd_, -1))
-{
-}
+file::file(file&& other) noexcept : fd_(std::exchange(other.fd_, -1)) {}
 
 file& file::operator=(file&& other) noexcept
 {

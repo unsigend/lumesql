@@ -7,5 +7,5 @@ BreakBeforeBraces: Linux
 AccessModifierOffset: -4
 PointerAlignment: Left
 AllowShortCaseLabelsOnASingleLine: true
-AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortFunctionsOnASingleLine: Inline
 IncludeBlocks: Regroup

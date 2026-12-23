@@ -33,16 +33,16 @@ class file
 public:
     [[nodiscard]] static std::expected<file, error> open(const std::filesystem::path& path);
 
+    file(file&& other) noexcept;
+    file& operator=(file&& other) noexcept;
+    ~file();
+
     [[nodiscard]] std::expected<void, error> read_at(std::span<std::byte> buf,
                                                      std::uint64_t offset);
     [[nodiscard]] std::expected<void, error> write_at(std::span<const std::byte> buf,
                                                       std::uint64_t offset);
     [[nodiscard]] std::expected<void, error> sync();
     [[nodiscard]] std::expected<std::uint64_t, error> size() const;
-
-    file(file&& other) noexcept;
-    file& operator=(file&& other) noexcept;
-    ~file();
 
 private:
     explicit file(int fd) : fd_(fd) {}
