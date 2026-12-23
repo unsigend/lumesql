@@ -8,16 +8,13 @@ ARG GID=1000
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        make g++-14 clang-19 libclang-rt-19-dev libgtest-dev \
+        build-essential clang libclang-rt-18-dev \
         gdb valgrind python3 bear git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 RUN userdel -r ubuntu 2>/dev/null || true \
     && groupadd -o -g $GID lumesql \
     && useradd -o -m -u $UID -g $GID -s /bin/bash lumesql
-
-# Ubuntu's default g++ is too old for C++23.
-ENV CXX=g++-14
 
 USER lumesql
 WORKDIR /lumesql

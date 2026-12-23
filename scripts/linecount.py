@@ -9,7 +9,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODULES = ("include", "src")
-EXTS = "cpp,hpp,h"
+EXTS = "c,h"
 
 
 def panic(msg):

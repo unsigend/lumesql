@@ -1,6 +1,6 @@
 ---
-title: C++ API
-description: Embed lumesql in a C++ program.
+title: C API
+description: Embed lumesql in a C program.
 sidebar:
   order: 3
 ---

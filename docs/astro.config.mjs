@@ -10,7 +10,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'lumesql',
-			description: 'A minimal SQL database engine written in modern C++.',
+			description: 'A minimal SQL database engine written in C.',
 			logo: {
 				light: './src/assets/logo-light.svg',
 				dark: './src/assets/logo-dark.svg',

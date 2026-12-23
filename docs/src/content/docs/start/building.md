@@ -7,9 +7,8 @@ sidebar:
 
 ## Requirements
 
-- A C++23 compiler: Clang 19+ or GCC 14+.
+- A C17 compiler: Clang or GCC.
 - GNU Make.
-- GoogleTest, only for the tests.
 - Node.js 22+, only for the documentation.
 
 ## Build
@@ -19,7 +18,6 @@ make all            # library and shell, debug build with ASan and UBSan
 make DEBUG=0 all    # optimized build
 make run            # build and start the shell
 make test           # build and run all tests
-make test-pager     # only the tests of one module
 make DEBUG=0 test   # all tests, optimized build
 ```
 
@@ -32,13 +30,13 @@ make DEBUG=0 test   # all tests, optimized build
 
 ## Docker
 
-The `lumesql` image has everything needed to build and test on Linux: GCC 14, Clang 19, GoogleTest, GDB and Valgrind. CI uses the same image.
+The `lumesql` image has everything needed to build and test on Linux: GCC, Clang, GDB and Valgrind. CI uses the same image.
 
 ```sh
-make docker                             # open a shell with the repo mounted
-make docker-test                        # build and test, GCC, debug
-make docker-test DEBUG=0                # optimized build
-make docker-test DOCKER_CXX=clang++-19  # Clang
+make docker                       # open a shell with the repo mounted
+make docker-test                  # build and test, GCC, debug
+make docker-test DEBUG=0          # optimized build
+make docker-test DOCKER_CC=clang  # Clang
 ```
 
 ## Source layout

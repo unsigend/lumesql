@@ -7,11 +7,11 @@ sidebar:
 
 ## Current stage
 
-Groundwork: a first prototype of the storage layers, a REPL and a simple table.
+Groundwork: the build, the documentation and the design. The engine has no code yet.
 
 ## Next
 
-The full scope and milestones are defined once the prototype is done. Each milestone delivers one layer of the engine, with its tests and its internals page.
+The engine is built bottom-up, one layer at a time: [OS interface](../../internals/os-interface/), [pager](../../internals/pager/), [B-tree](../../internals/btree/), [virtual machine](../../internals/vm/), [SQL compiler](../../internals/compiler/). Each layer comes with its tests and its internals page.
 
 :::note[Planned]
 Milestones and their status.

@@ -1,4 +1,4 @@
-# lumesql - A minimal SQL database engine in modern C++
+# lumesql - A minimal SQL database engine in C
 # Copyright (C) 2026 - 2027 Yixiang Qiu. All rights reserved.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -13,6 +13,6 @@ DEBUG ?= 1
 SAN   ?= address,undefined
 MODE  := $(if $(filter 1,$(DEBUG)),debug,release)
 
-# Docker image and container name. DOCKER_CXX: g++-14 or clang++-19.
+# Docker image and container name. DOCKER_CC: gcc or clang.
 DOCKER_IMAGE := $(NAME)
-DOCKER_CXX   ?= g++-14
+DOCKER_CC    ?= gcc

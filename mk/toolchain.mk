@@ -1,8 +1,8 @@
-# lumesql - A minimal SQL database engine in modern C++
+# lumesql - A minimal SQL database engine in C
 # Copyright (C) 2026 - 2027 Yixiang Qiu. All rights reserved.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-CXX    ?= c++
+CC     ?= cc
 AR     := ar
 PYTHON := python3
 
@@ -10,36 +10,33 @@ PYTHON := python3
 CLANG_FORMAT ?= $(or $(shell command -v clang-format 2>/dev/null), \
                      $(wildcard /opt/homebrew/opt/llvm/bin/clang-format), clang-format)
 
-# GoogleTest, for the tests only: Homebrew's prefix, else the system paths.
-GTEST_PREFIX ?= $(patsubst %/include/gtest/gtest.h,%,$(firstword \
-                  $(wildcard /opt/homebrew/opt/googletest/include/gtest/gtest.h \
-                             /usr/local/opt/googletest/include/gtest/gtest.h)))
-GTEST_CXXFLAGS := $(if $(GTEST_PREFIX),-isystem $(GTEST_PREFIX)/include)
-GTEST_LDLIBS   := $(if $(GTEST_PREFIX),-L$(GTEST_PREFIX)/lib) -lgtest -lgtest_main -pthread
-
 OS := $(shell uname -s | tr A-Z a-z)
 
-CXXFLAGS_WARN := -Wall -Wextra -Wpedantic -Werror
-CXXFLAGS_WARN += -Wshadow
-CXXFLAGS_WARN += -Wconversion
-CXXFLAGS_WARN += -Wold-style-cast
-CXXFLAGS_WARN += -Wnon-virtual-dtor
-CXXFLAGS_WARN += -Woverloaded-virtual
-CXXFLAGS_WARN += -Wimplicit-fallthrough
-CXXFLAGS_WARN += -Wnull-dereference
+CFLAGS_WARN := -Wall -Wextra -Werror
+CFLAGS_WARN += -Wundef
+CFLAGS_WARN += -Wshadow
+CFLAGS_WARN += -Wstrict-prototypes
+CFLAGS_WARN += -Wmissing-prototypes
 
 ifeq ($(DEBUG),1)
-    CXXFLAGS_OPT := -O0 -g3
-    CXXFLAGS_SAN := -fsanitize=$(SAN) -fno-omit-frame-pointer
+    CFLAGS_OPT := -O0 -g3
+    CFLAGS_SAN := -fsanitize=$(SAN) -fno-omit-frame-pointer
     ifneq ($(findstring undefined,$(SAN)),)
-        CXXFLAGS_SAN += -fno-sanitize-recover=undefined
+        CFLAGS_SAN += -fno-sanitize-recover=undefined
     endif
 else
-    CXXFLAGS_OPT := -O2 -DNDEBUG
+    CFLAGS_OPT := -O2 -DNDEBUG
 endif
 
-CXXFLAGS_INC := -I include -I src
+CFLAGS_INC := -I include -I src
 
-CXXFLAGS := -std=c++23 $(CXXFLAGS_WARN) $(CXXFLAGS_OPT) $(CXXFLAGS_SAN) $(CXXFLAGS_INC)
-LDFLAGS  := $(CXXFLAGS_SAN)
-ARFLAGS  := rcs
+# -std=c17 hides POSIX functions in glibc. _DEFAULT_SOURCE shows them again.
+CFLAGS_STD := -std=c17 -D_DEFAULT_SOURCE
+
+CFLAGS  := $(CFLAGS_STD) $(CFLAGS_WARN) $(CFLAGS_OPT) $(CFLAGS_SAN) $(CFLAGS_INC)
+LDFLAGS := $(CFLAGS_SAN)
+ARFLAGS := rcs
+
+# Tests: fewer warnings, so utest builds unchanged.
+TEST_CFLAGS := $(CFLAGS_STD) -pthread -Wall -Wextra -Werror \
+               $(CFLAGS_OPT) $(CFLAGS_SAN) $(CFLAGS_INC) -I test/utest

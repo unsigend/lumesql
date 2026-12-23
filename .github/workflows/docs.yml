@@ -1,4 +1,4 @@
-# lumesql - A minimal SQL database engine in modern C++
+# lumesql - A minimal SQL database engine in C
 # Copyright (C) 2026 - 2027 Yixiang Qiu. All rights reserved.
 # SPDX-License-Identifier: GPL-3.0-or-later
 

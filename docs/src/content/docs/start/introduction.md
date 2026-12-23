@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-lumesql is a minimal, embedded SQL database engine written in C++23. It follows the architecture of SQLite: a single-file database, accessed through a library or an interactive shell.
+lumesql is a minimal, embedded SQL database engine written in C17. It follows the architecture of SQLite: a single-file database, accessed through a library or an interactive shell.
 
 The project has two goals:
 

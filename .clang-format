@@ -1,11 +1,5 @@
 BasedOnStyle: LLVM
-Standard: Latest
+BreakBeforeBraces: Linux
 IndentWidth: 4
 TabWidth: 4
-ColumnLimit: 100
-BreakBeforeBraces: Linux
-AccessModifierOffset: -4
-PointerAlignment: Left
 AllowShortCaseLabelsOnASingleLine: true
-AllowShortFunctionsOnASingleLine: Inline
-IncludeBlocks: Regroup

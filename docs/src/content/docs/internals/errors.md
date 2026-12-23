@@ -1,51 +1,28 @@
 ---
 title: Errors
-description: The error type shared by all layers.
+description: How failures are reported by all layers.
 sidebar:
   order: 9
 ---
 
-Defined in `src/error.hpp`.
+A function that can fail returns `int`: 0 on success, a negative error code on failure. Every layer uses the same codes, so an error passes up unchanged.
 
-Every layer reports failure with the same type, so an error passes up unchanged.
+## Failures
 
-## Synopsis
-
-```cpp
-namespace lumesql
-{
-
-enum class error {
-    cannot_open,
-    io,
-    partial_read,
-    not_a_db,
-    corrupt,
-};
-
-} // namespace lumesql
-```
-
-## Values
-
-| Value | Meaning |
+| Failure | Meaning |
 |---|---|
-| `cannot_open` | A file could not be opened: invalid path or access denied. |
-| `io` | A system call on an open file failed. |
-| `partial_read` | The file ended before the buffer was full. |
-| `not_a_db` | The file is not a lumesql database, or has an unsupported format version or page size. |
-| `corrupt` | The database is damaged: a page number is out of range, or the file is shorter than its page count. |
+| Cannot open | A file could not be opened: invalid path or access denied. |
+| I/O | A system call on an open file failed. |
+| Partial read | The file ended before the buffer was full. |
+| Not a database | The file is not a lumesql database, or has an unsupported format version or page size. |
+| Corrupt | The database is damaged: a page number is out of range, or the file is shorter than its page count. |
+| Database full | The database has the maximum number of pages. |
 
 ## Usage
 
-A function that can fail returns `std::expected<T, error>`, marked `[[nodiscard]]`. The caller handles the error or returns it:
+- An error is a failure the caller can expect: a bad path, a full disk.
+- A bug in the engine is an `assert`, not an error.
 
-```cpp
-auto db = file::open(path);
-if (!db)
-    return std::unexpected(db.error());
-```
-
-- `error` is for failures the caller can expect: a bad path, a full disk.
-- A bug in the engine is an `assert`, not an `error`.
-- No exceptions are thrown for either.
+:::note[Planned]
+The code for each failure.
+:::

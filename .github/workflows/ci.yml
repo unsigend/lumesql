@@ -1,4 +1,4 @@
-# lumesql - A minimal SQL database engine in modern C++
+# lumesql - A minimal SQL database engine in C
 # Copyright (C) 2026 - 2027 Yixiang Qiu. All rights reserved.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -21,13 +21,13 @@ concurrency:
 
 jobs:
   linux:
-    name: test (Linux, ${{ matrix.cxx }}, ${{ matrix.mode }})
+    name: test (Linux, ${{ matrix.cc }}, ${{ matrix.mode }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        cxx: [g++-14, clang++-19]
+        cc: [gcc, clang]
         mode: [debug, release]
     steps:
       - uses: actions/checkout@v7
@@ -36,7 +36,7 @@ jobs:
         run: make docker-image
 
       - name: Test
-        run: make docker-test DOCKER_CXX=${{ matrix.cxx }} DEBUG=${{ matrix.mode == 'debug' && '1' || '0' }}
+        run: make docker-test DOCKER_CC=${{ matrix.cc }} DEBUG=${{ matrix.mode == 'debug' && '1' || '0' }}
 
   macos:
     name: test (macOS, Apple Clang, ${{ matrix.mode }})
@@ -48,9 +48,6 @@ jobs:
         mode: [debug, release]
     steps:
       - uses: actions/checkout@v7
-
-      - name: Install GoogleTest
-        run: brew install googletest
 
       - name: Test
         run: make DEBUG=${{ matrix.mode == 'debug' && '1' || '0' }} all test

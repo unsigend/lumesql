@@ -7,7 +7,7 @@ import logoDark from '../assets/logo-dark.svg';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const to = (path: string) => `${base}/${path}`;
 const github = 'https://github.com/unsigend/lumesql';
-const tagline = 'A minimal SQL database engine written in modern C++.';
+const tagline = 'A minimal SQL database engine written in C.';
 
 const layers = [
 	{ name: 'SQL compiler', role: 'Turns SQL text into a bytecode program.', href: 'internals/compiler/' },
@@ -19,7 +19,7 @@ const layers = [
 
 const sections = [
 	{ title: 'Start here', text: 'What lumesql is and how to build it.', href: 'start/introduction/' },
-	{ title: 'Usage', text: 'The shell, the SQL dialect and the C++ API.', href: 'usage/shell/' },
+	{ title: 'Usage', text: 'The shell, the SQL dialect and the C API.', href: 'usage/shell/' },
 	{ title: 'Internals', text: 'How the engine works, layer by layer.', href: 'internals/architecture/' },
 	{ title: 'Project', text: 'Roadmap, conventions and testing.', href: 'project/roadmap/' },
 ];
@@ -66,7 +66,7 @@ const sections = [
 					<p class="badge"><span class="dot"></span>Early development</p>
 					<h1>A database engine, <span class="accent">built from the inside out.</span></h1>
 					<p class="lead">
-						lumesql is a minimal, embedded SQL database engine written in C++23. One file per
+						lumesql is a minimal, embedded SQL database engine written in C17. One file per
 						database, a bytecode virtual machine, and a design page for every layer.
 					</p>
 					<div class="actions">

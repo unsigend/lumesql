@@ -46,7 +46,7 @@ body {
 	background: none;
 }
 
-/* Ligatures off, so C++ operators stay literal. */
+/* Ligatures off, so C operators stay literal. */
 .sl-markdown-content :is(code, pre) {
 	font-variant-ligatures: none;
 	font-feature-settings: 'liga' 0, 'calt' 0;
