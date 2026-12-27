@@ -18,6 +18,7 @@ make all            # library and shell, debug build with ASan and UBSan
 make DEBUG=0 all    # optimized build
 make run            # build and start the shell
 make test           # build and run all tests
+make test-file      # one suite, listing every case
 make DEBUG=0 test   # all tests, optimized build
 ```
 

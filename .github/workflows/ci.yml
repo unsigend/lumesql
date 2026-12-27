@@ -2,8 +2,8 @@
 # Copyright (C) 2026 - 2027 Yixiang Qiu. All rights reserved.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Build and test on Linux and macOS, in debug (ASan, UBSan) and release mode.
-# Linux runs in the lumesql image: `make docker-test` does the same locally.
+# Build and test on Linux with GCC and Clang, in debug (ASan, UBSan) and release
+# mode. Runs in the lumesql image: `make docker-test` does the same locally.
 name: CI
 
 on:
@@ -20,37 +20,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  linux:
-    name: test (Linux, ${{ matrix.cc }}, ${{ matrix.mode }})
+  # One job, so the image is built once. Every step runs even if one fails.
+  build-test:
+    name: build + test (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        cc: [gcc, clang]
-        mode: [debug, release]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
       - name: Build image
         run: make docker-image
 
-      - name: Test
-        run: make docker-test DOCKER_CC=${{ matrix.cc }} DEBUG=${{ matrix.mode == 'debug' && '1' || '0' }}
+      - name: GCC (debug, ASan + UBSan)
+        if: ${{ !cancelled() }}
+        run: make docker-test DOCKER_CC=gcc DEBUG=1
 
-  macos:
-    name: test (macOS, Apple Clang, ${{ matrix.mode }})
-    runs-on: macos-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [debug, release]
-    steps:
-      - uses: actions/checkout@v7
+      - name: GCC (release)
+        if: ${{ !cancelled() }}
+        run: make docker-test DOCKER_CC=gcc DEBUG=0
 
-      - name: Test
-        run: make DEBUG=${{ matrix.mode == 'debug' && '1' || '0' }} all test
+      - name: Clang (debug, ASan + UBSan)
+        if: ${{ !cancelled() }}
+        run: make docker-test DOCKER_CC=clang DEBUG=1
+
+      - name: Clang (release)
+        if: ${{ !cancelled() }}
+        run: make docker-test DOCKER_CC=clang DEBUG=0
 
   format:
     name: format

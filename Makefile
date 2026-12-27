@@ -27,6 +27,14 @@ LIB_OBJS   := $(patsubst %.c, $(OBJDIR)/%.o, $(LIB_SRCS))
 SHELL_OBJS := $(patsubst %.c, $(OBJDIR)/%.o, $(SHELL_SRCS))
 TEST_SRCS  := $(shell find $(TESTDIR) -name '*.c' 2>/dev/null)
 TEST_OBJS  := $(patsubst %.c, $(OBJDIR)/%.o, $(TEST_SRCS))
+
+# Unit tests: one suite per test/unit/<suite>.c, except the runner.
+# suites.h lists them for the runner.
+UNITDIR  := $(TESTDIR)/unit
+SUITES   := $(filter-out main, $(basename $(notdir $(wildcard $(UNITDIR)/*.c))))
+GENDIR   := $(BUILDDIR)/gen
+SUITES_H := $(GENDIR)/suites.h
+
 DEPS       := $(patsubst $(OBJDIR)/%.o, $(DEPDIR)/%.d, $(LIB_OBJS) $(SHELL_OBJS) $(TEST_OBJS))
 
 FMT_SRCS := $(shell find $(INCDIR) $(SRCDIR) $(TESTDIR) \
@@ -53,7 +61,18 @@ $(VERSION_H): $(VERSION_H).in $(MKDIR)/config.mk
 # through the dependency files.
 $(LIB_OBJS) $(SHELL_OBJS) $(TEST_OBJS): | $(GEN_HDRS)
 
-$(TEST_OBJS): CFLAGS := $(TEST_CFLAGS)
+$(TEST_OBJS): CFLAGS := $(TEST_CFLAGS) -I $(GENDIR)
+
+# Written while make reads this file, and only when a suite is added or removed.
+# Removing the runner forces a rebuild: make 3.81 on macOS compares timestamps
+# in whole seconds and could miss the change.
+ifneq ($(filter test test-%, $(MAKECMDGOALS)),)
+SUITES_LIST := $(foreach s,$(SUITES),LUMESQL_SUITE($(s)))
+ifneq (x$(SUITES_LIST),x$(shell cat $(SUITES_H) 2>/dev/null || echo missing))
+    $(shell rm -f $(OBJDIR)/$(UNITDIR)/main.o $(TEST_BIN); mkdir -p $(GENDIR); \
+            printf 'LUMESQL_SUITE(%s)\n' $(SUITES) > $(SUITES_H))
+endif
+endif
 
 $(OBJDIR)/%.o: %.c
 	@mkdir -p $(dir $@) $(dir $(DEPDIR)/$*.d)
@@ -104,10 +123,16 @@ endif
 ifeq ($(TEST_SRCS),)
 test:
 	@echo "  SKIP  test: no sources in $(TESTDIR)/"
+
+test-%: test ;
 else
 test: $(TEST_BIN)
 	@echo "  TEST  $(TEST_BIN)"
 	@./$(TEST_BIN) $(ARGS)
+
+test-%: $(TEST_BIN)
+	@echo "  TEST  $(TEST_BIN) $*"
+	@./$(TEST_BIN) $*
 endif
 
 fmt:
@@ -176,6 +201,7 @@ help:
 	@echo "    make run ARGS=<args>     - build and run the shell"
 	@echo "    make DEBUG=0 <target>    - optimized build (default: DEBUG=1, -O0 -g3, $(SAN))"
 	@echo "    make test                - build and run all tests"
+	@echo "    make test-<suite>        - build and run one suite, listing every case (e.g. make test-file)"
 	@echo ""
 	@echo "    make fmt                 - format sources with clang-format"
 	@echo "    make fmt-check           - check formatting without changing files"

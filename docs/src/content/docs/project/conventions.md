@@ -23,7 +23,7 @@ The code style follows [qds](https://github.com/unsigend/qds).
 
 ## Errors
 
-- A function that can fail returns `int`: 0 on success, a negative error code on failure. System errors use `<errno.h>`, such as `-EIO`.
+- A function that can fail returns `int`: 0 on success, a negative error code on failure. System errors use `<errno.h>`, such as `-EIO`. Failures without an errno use `<lumesql/error.h>`, such as `-LUMESQL_ECORRUPT`. See [Errors](../../internals/errors/).
 - Results come back through out-parameters.
 - Simple getters return the value directly.
 
