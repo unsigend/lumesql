@@ -2,7 +2,7 @@
 title: Errors
 description: How failures are reported by all layers.
 sidebar:
-  order: 9
+  order: 10
 ---
 
 Defined in `include/lumesql/error.h`.

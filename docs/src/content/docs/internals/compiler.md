@@ -2,7 +2,7 @@
 title: SQL compiler
 description: From SQL text to bytecode.
 sidebar:
-  order: 7
+  order: 8
 ---
 
 :::note[Planned]

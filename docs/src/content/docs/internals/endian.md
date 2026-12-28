@@ -2,7 +2,7 @@
 title: Byte order
 description: Reading and writing integers in a page.
 sidebar:
-  order: 10
+  order: 11
 ---
 
 Integers in the [database file](../file-format/) are little-endian on every machine. Every layer that stores integers in a page converts between those bytes and an integer.

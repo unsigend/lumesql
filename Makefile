@@ -37,8 +37,9 @@ SUITES_H := $(GENDIR)/suites.h
 
 DEPS       := $(patsubst $(OBJDIR)/%.o, $(DEPDIR)/%.d, $(LIB_OBJS) $(SHELL_OBJS) $(TEST_OBJS))
 
+# qds is copied unchanged, so it is not formatted here.
 FMT_SRCS := $(shell find $(INCDIR) $(SRCDIR) $(TESTDIR) \
-                    \( -name '*.c' -o -name '*.h' \) 2>/dev/null)
+                    \( -name '*.c' -o -name '*.h' \) -not -path '*/qds/*' 2>/dev/null)
 
 STATIC_LIB := $(LIBDIR)/lib$(NAME).a
 SHELL_BIN  := $(BINDIR)/$(NAME)

@@ -22,10 +22,10 @@ The pager splits the database file into fixed-size pages and keeps the used ones
 
 ## Cache
 
-- The cache maps a page number to a frame, which holds the bytes and a changed flag.
+- The [page cache](../page-cache/) maps a page number to a page in memory, which holds the bytes and a `dirty` flag.
 - A page is read from the file on first use, and kept only if the read succeeds.
 - Two users of the same page share its bytes.
-- A frame's address does not change when the cache grows.
+- A page's address does not change when the cache grows.
 
 ## Saving
 
@@ -36,7 +36,7 @@ A flush writes every changed page, then the file header, then syncs the file. Pa
 
 ## See also
 
-- [File format](../file-format/), [Errors](../errors/).
+- [Page cache](../page-cache/), [File format](../file-format/), [Errors](../errors/).
 - SQLite, [Database File Format](https://sqlite.org/fileformat2.html). lumesql uses its own format.
 - Sibsankar Haldar, *SQLite Database System Design and Implementation*, chapter 5.
 

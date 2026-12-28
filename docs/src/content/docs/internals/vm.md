@@ -2,7 +2,7 @@
 title: Virtual machine
 description: The bytecode engine that runs compiled statements.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 :::note[Planned]
