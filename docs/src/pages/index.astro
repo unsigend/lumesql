@@ -129,9 +129,27 @@ const sections = [
 			</section>
 		</main>
 
-		<footer class="wrap">
-			<span>Copyright © 2026 - 2027 Yixiang Qiu. Released under the GPL-3.0-or-later.</span>
-			<a href={github}>GitHub</a>
+		<footer class="foot">
+			<div class="wrap">
+				<div class="foot-main">
+					<div>
+						<a href={to('')} class="brand" aria-label="lumesql home">
+							<img src={logoLight.src} alt="lumesql" class="only-light" />
+							<img src={logoDark.src} alt="lumesql" class="only-dark" />
+						</a>
+						<p>{tagline}</p>
+					</div>
+					<nav aria-label="Footer">
+						<a href={to('start/introduction/')}>Docs</a>
+						<a href={to('project/roadmap/')}>Roadmap</a>
+						<a href={github}>GitHub</a>
+					</nav>
+				</div>
+				<div class="foot-legal">
+					<span>Copyright © 2026 - 2027 Yixiang Qiu</span>
+					<a href={`${github}/blob/main/LICENSE`}>GPL-3.0-or-later</a>
+				</div>
+			</div>
 		</footer>
 
 		<script is:inline>
@@ -475,18 +493,37 @@ const sections = [
 		line-height: 1.55;
 	}
 
-	footer {
-		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		flex-wrap: wrap;
-		padding-top: 2rem;
-		padding-bottom: 3rem;
+	/* footer */
+	.foot {
 		border-top: 1px solid var(--line);
 		color: var(--muted);
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
-	footer a:hover {
+	.foot-main,
+	.foot-legal {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+	}
+	.foot-main {
+		gap: 1.5rem 3rem;
+		padding: 2.5rem 0 2rem;
+	}
+	.foot p {
+		margin: 0.75rem 0 0;
+	}
+	.foot nav {
+		display: flex;
+		gap: 1.75rem;
+		line-height: 1.6rem;
+	}
+	.foot-legal {
+		gap: 0.5rem 2rem;
+		padding: 1.25rem 0 2rem;
+		border-top: 1px solid var(--line);
+		font-size: 0.8rem;
+	}
+	.foot a:hover {
 		color: var(--fg);
 	}
 </style>
