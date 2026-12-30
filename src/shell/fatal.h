@@ -18,6 +18,9 @@
 #ifndef LUMESQL_FATAL_H
 #define LUMESQL_FATAL_H
 
+/* Message for an error code, negated or not. */
+extern const char *lumesql_error_message(int err);
+
 /* Print "lumesql: <message>" to stderr and exit with EXIT_FAILURE. */
 
 extern _Noreturn void lumesql_fatal(int err);

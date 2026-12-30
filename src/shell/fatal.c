@@ -37,8 +37,10 @@ static const struct {
 
 static const size_t messages_count = sizeof(messages) / sizeof(messages[0]);
 
-static const char *error_message(int code)
+const char *lumesql_error_message(int err)
 {
+    int code = abs(err);
+
     for (size_t i = 0; i < messages_count; i++)
         if (messages[i].code == code)
             return messages[i].message;
@@ -46,7 +48,7 @@ static const char *error_message(int code)
     return strerror(code);
 }
 
-void lumesql_fatal(int err) { lumesql_die("%s", error_message(abs(err))); }
+void lumesql_fatal(int err) { lumesql_die("%s", lumesql_error_message(err)); }
 
 void lumesql_die(const char *fmt, ...)
 {

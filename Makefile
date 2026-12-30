@@ -99,7 +99,7 @@ $(TEST_BIN): $(TEST_OBJS) $(LINK_LIBS)
 	@$(CC) $(LDFLAGS) -pthread -o $@ $(TEST_OBJS) $(LINK_LIBS)
 	@echo "  LD    $@"
 
-.PHONY: all lib shell run test fmt fmt-check line clang doc doc-html docker docker-image docker-test clean version help
+.PHONY: all lib shell run test test-shell fmt fmt-check line clang doc doc-html docker docker-image docker-test clean version help
 .DEFAULT_GOAL := help
 
 all: $(GEN_HDRS) lib shell
@@ -130,6 +130,13 @@ else
 test: $(TEST_BIN)
 	@echo "  TEST  $(TEST_BIN)"
 	@./$(TEST_BIN) $(ARGS)
+	@$(MAKE) --no-print-directory test-shell VERBOSE=
+
+# Lists every case. make test clears VERBOSE and shows only the suites.
+test-shell: VERBOSE := -v
+test-shell: $(SHELL_BIN)
+	@echo "  TEST  $(SHELL_BIN)"
+	@sh $(TESTDIR)/shell/run.sh $(VERBOSE) $(SHELL_BIN)
 
 test-%: $(TEST_BIN)
 	@echo "  TEST  $(TEST_BIN) $*"
@@ -203,6 +210,7 @@ help:
 	@echo "    make DEBUG=0 <target>    - optimized build (default: DEBUG=1, -O0 -g3, $(SAN))"
 	@echo "    make test                - build and run all tests"
 	@echo "    make test-<suite>        - build and run one suite, listing every case (e.g. make test-file)"
+	@echo "    make test-shell          - build the shell and test its commands, listing every case"
 	@echo ""
 	@echo "    make fmt                 - format sources with clang-format"
 	@echo "    make fmt-check           - check formatting without changing files"

@@ -18,18 +18,26 @@
 #ifndef LUMESQL_COMMAND_H
 #define LUMESQL_COMMAND_H
 
+#include <shell/shell.h>
+
 enum lumesql_command_return {
     LUMESQL_COMMAND_CONTINUE,
     LUMESQL_COMMAND_EXIT,
 };
 
+/* A command that starts with a dot. argv holds exactly nargs arguments, without
+ * the command name. */
+
 struct lumesql_meta_command {
     const char *name;
-    const char *usage;
+    const char *usage; /* name and arguments, without the dot */
     const char *help;
-    enum lumesql_command_return (*func)(int argc, char **argv);
+    int nargs;
+    enum lumesql_command_return (*func)(struct lumesql_shell *shell,
+                                        char **argv);
 };
 
-const struct lumesql_meta_command *lumesql_meta_command_find(const char *name);
+extern const struct lumesql_meta_command *
+lumesql_meta_command_find(const char *name);
 
 #endif /* LUMESQL_COMMAND_H */

@@ -11,11 +11,14 @@ Tests use utest, the unit test framework from [util](https://github.com/unsigend
 |---|---|
 | `test/unit/<suite>.c` | One suite per source file, such as `file.c` for `src/file.c` |
 | `test/unit/main.c` | The runner |
+| `test/shell/run.sh` | Pipes commands into the shell and compares the output, one suite per command |
+| `test/shell/utest.sh` | Test helpers for `sh`, with the output of utest |
 | `test/utest/` | A copy of utest |
 
 ```sh
 make test          # build and run all tests
 make test-file     # one suite, listing every case
+make test-shell    # the commands of the shell
 make DEBUG=0 test  # optimized build
 ```
 

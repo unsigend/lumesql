@@ -19,6 +19,7 @@ make DEBUG=0 all    # optimized build
 make run            # build and start the shell
 make test           # build and run all tests
 make test-file      # one suite, listing every case
+make test-shell     # the commands of the shell
 make DEBUG=0 test   # all tests, optimized build
 ```
 
