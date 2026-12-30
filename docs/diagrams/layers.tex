@@ -1,0 +1,18 @@
+\documentclass[tikz, border=4pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+    \foreach \name/\text [count=\i from 0] in {
+        sql/SQL compiler, vm/Virtual machine, bt/B-tree, pg/Pager, os/OS interface}
+        \node[box, minimum width=4.4cm] (\name) at (0, -1.55*\i) {\text};
+    \node[box, fill=disk, minimum width=4.4cm] (file) at (0, -7.75) {database file};
+    \draw[ptr] (0, 1.15) -- node[right, note] {SQL text} (sql);
+    \draw[ptr] (sql) -- node[right, note] {program} (vm);
+    \draw[ptr] (vm) -- node[right, note] {keys and rows} (bt);
+    \draw[ptr] (bt) -- node[right, note] {page numbers} (pg);
+    \draw[ptr] (pg) -- node[right, note] {byte offsets} (os);
+    \draw[ptr] (os) -- node[right, note] {system calls} (file);
+    \draw[brace] (-2.5, -0.42) -- node[left=7pt] {front end} (-2.5, 0.42);
+    \draw[brace] (-2.5, -6.62) -- node[left=7pt] {back end} (-2.5, -1.13);
+\end{tikzpicture}
+\end{document}

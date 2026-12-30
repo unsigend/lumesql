@@ -7,7 +7,14 @@ sidebar:
 
 Defined in `src/pcache.h`.
 
-The pages that are in memory, found by page number. It is part of the [pager](../pager/), its only user. The cache manages memory, evicts pages when it is full, and never touches the file: the pager reads and writes the pages.
+The pages that are in memory, found by page number. It is part of the [pager](../pager/), its only user. It never touches the file: the pager reads and writes the pages.
+
+<div class="diagram">
+<img class="light" src="/diagrams/page-life-light.svg" alt="Life of a page. Add puts it in use. Release makes it unused, clean or dirty. Find puts it in use again. A dirty page becomes clean after a flush. Only an unused, clean page is evicted.">
+<img class="dark" src="/diagrams/page-life-dark.svg" alt="Life of a page. Add puts it in use. Release makes it unused, clean or dirty. Find puts it in use again. A dirty page becomes clean after a flush. Only an unused, clean page is evicted.">
+</div>
+
+A caller borrows a page with `lumesql_pcache_find` or `lumesql_pcache_add` and gives it back with `lumesql_pcache_release`. While it is borrowed, the page is in use.
 
 ## Synopsis
 
@@ -29,13 +36,11 @@ struct lumesql_pcache {
 };
 ```
 
-- The cache owns its pages. `lumesql_pcache_find` and `lumesql_pcache_add` lend a page to the caller, `lumesql_pcache_release` gives it back.
-- A borrowed page is never evicted and its address does not change. After the release, the pointer must not be used.
-- `dirty` is the only field the caller changes, besides the bytes in `data`. The others belong to the cache.
-- `dirty` means the page differs from the file. A new page is clean. Set it only while borrowing the page, and clear it only with `lumesql_pcache_clean`. A dirty page is never evicted.
+- The cache owns its pages. The address of a borrowed page does not change. After the release, the pointer must not be used.
+- The caller changes only `data` and `dirty`. Set `dirty` while borrowing the page, clear it only with `lumesql_pcache_clean`.
+- `max` is a soft limit. If every page is in use or dirty, the cache grows past it.
 - Any page number is accepted, including 0. The pager checks the range.
 - Do not copy or move the cache struct after `lumesql_pcache_init`: the LRU list points into it.
-- `max` is a soft limit. If every page is borrowed or dirty, the cache grows past it.
 
 ## Lifecycle
 
@@ -79,7 +84,7 @@ int lumesql_pcache_add(struct lumesql_pcache *cache, uint32_t pgno,
 
 Adds page `pgno`, borrows it and stores it in `*page`. The page is clean and all its bytes are zero.
 
-- If the cache then holds more than `max` pages, it evicts pages that are clean and not borrowed, oldest release first, until it is back at `max` or none is left.
+- If the cache then holds more than `max` pages, it evicts unused, clean pages, oldest release first, until it is back at `max` or none is left.
 
 **Returns:** 0, `-EEXIST` if the page is already cached, or `-ENOMEM`. On failure the cache and `*page` are unchanged.
 
@@ -90,9 +95,7 @@ void lumesql_pcache_release(struct lumesql_pcache *cache,
                             struct lumesql_page *page);
 ```
 
-Gives back a borrowed page. `page` must be borrowed.
-
-- The page stays in the cache. After its last release it can be evicted by a later `lumesql_pcache_add`, once it is clean.
+Gives back a borrowed page. It stays in the cache, and is unused after its last release.
 
 ### `lumesql_pcache_clean`
 
@@ -103,7 +106,7 @@ void lumesql_pcache_clean(struct lumesql_pcache *cache,
 
 Marks `page` as equal to the file again. A flush calls it after the sync. `page` must be in the cache, borrowed or not.
 
-- If nobody borrows the page, it can now be evicted, as if it had just been released.
+- An unused page enters the LRU list as if it had just been released.
 - A clean page is left unchanged.
 
 ### `lumesql_pcache_del`
@@ -158,8 +161,8 @@ if (page == NULL) {
 
 - The table is `qds_chaintbl` from [qds](https://github.com/unsigend/qds), a hash table with separate chaining.
 - Each page is one allocation. The table stores a pointer to it, so growing the table does not move pages.
-- Clean pages that nobody borrows are in the LRU list, a `qds_ilist` whose links are inside the page, so a release never allocates. The last released page is first. Eviction takes pages from the back.
-- Dirty pages are not in the list, so eviction never has to skip them. `lumesql_pcache_clean` puts them back.
+- The LRU list is a `qds_ilist`: its links are inside the page, so a release never allocates. The last released page is first, eviction takes from the back.
+- Dirty pages are not in the list, so eviction never has to skip them.
 - The key is a pointer to the page's own `pgno`, so keys need no allocation.
 
 ## See also

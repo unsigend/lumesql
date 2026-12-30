@@ -7,7 +7,16 @@ sidebar:
 
 Defined in `src/pager.h`.
 
-The pager splits the database file into fixed-size pages and keeps the used ones in memory. The [B-tree](../btree/) asks for pages by number and never sees the file. The pager reads and writes it through the [OS interface](../os-interface/).
+The pager splits the [database file](../file-format/) into pages of 4096 bytes and keeps the used ones in the [page cache](../page-cache/). The [B-tree](../btree/) asks for pages by number and never sees the file.
+
+<div class="diagram">
+<img class="light" src="/diagrams/pager-light.svg" alt="The B-tree gets a page from the page cache. A missing page is read from the database file, a dirty page is written back by a flush.">
+<img class="dark" src="/diagrams/pager-dark.svg" alt="The B-tree gets a page from the page cache. A missing page is read from the database file, a dirty page is written back by a flush.">
+</div>
+
+- Page 0 is the file header and belongs to the pager. Other layers use pages from 1 up, so 0 can mean "no page".
+- Only a flush writes to the file. Until then, changed pages stay in memory.
+- The cache keeps up to 500 pages (2 MB), more if they are in use or changed.
 
 ## Synopsis
 
@@ -23,35 +32,6 @@ struct lumesql_pager {
 - The fields belong to the pager. The caller may read `npages`: the valid page numbers are 1 to `npages - 1`.
 - `struct lumesql_page` is described in [Page cache](../page-cache/#synopsis).
 
-## Pages
-
-- A page is 4096 bytes. Page `n` starts at byte `n * 4096`.
-- Page 0 holds the [file header](../file-format/#header) and belongs to the pager. Other layers use pages from 1 up, so they can use 0 to mean "no page".
-- A new page is added at the end of the database. All its bytes are zero.
-
-## Opening
-
-- A new or empty file is a new database with a page count of 1. Nothing is written until the first flush.
-- The magic, format version and page size must match, or the file is not a lumesql database. Neither is a file that is not empty but shorter than a page.
-- The page count must be at least 1, and the file must hold that many pages, or the database is corrupt.
-- Extra bytes after the last page are ignored.
-
-## Cache
-
-- The [page cache](../page-cache/) maps a page number to a page in memory, which holds the bytes and a `dirty` flag.
-- A page is read from the file on first use, and kept only if the read succeeds.
-- Two users of the same page share its bytes.
-- A page in use is never evicted, and its address does not change.
-- Changed pages stay in memory until a flush. Only unused, unchanged pages are evicted.
-- The cache keeps up to 500 pages (2 MB), more if they are in use or changed.
-
-## Saving
-
-A flush writes every changed page, then the file header, then syncs the file. Pages are marked unchanged only after the sync succeeds, so a failed flush can be repeated.
-
-- Nothing else writes to the file. Closing the pager without a flush loses the changes.
-- A flush is not atomic: a crash can leave some pages old and some new.
-
 ## Lifecycle
 
 ### `lumesql_pager_open`
@@ -62,10 +42,13 @@ int lumesql_pager_open(struct lumesql_pager *pager, const char *path);
 
 Opens the database at `path`. The file is created if it is missing.
 
+- A new or empty file is a database with a page count of 1. Nothing is written until the first flush.
+- Extra bytes after the last page are ignored.
+
 **Returns:** 0, or a negative [error code](../errors/).
 
 **Errors:** nothing is left open.
-- `-LUMESQL_ENOTDB`: not a lumesql database, or an unsupported format version or page size.
+- `-LUMESQL_ENOTDB`: the magic, format version or page size does not match, or the file is not empty but shorter than a page.
 - `-LUMESQL_ECORRUPT`: the page count is 0, or the file is shorter than the page count says.
 - `-ENOMEM`, or the errno of a failed system call.
 
@@ -138,11 +121,18 @@ Marks a borrowed page as changed, so the next flush writes it. Call it before ch
 int lumesql_pager_flush(struct lumesql_pager *pager);
 ```
 
-Writes all changes to the file and syncs it, as described in [Saving](#saving). Borrowed pages stay borrowed.
+Saves all changes. Borrowed pages stay borrowed.
+
+1. Write every dirty page.
+2. Write the header. It comes last, so a failed page write leaves the old page count.
+3. Sync the file.
+4. Mark the pages clean. Before the sync succeeds they may not be on disk.
+
+A flush is not atomic: a crash can leave some pages old and some new.
 
 **Returns:** 0, or a negative error code.
 
-**Errors:** the errno of a failed write or sync. The pages are still marked as changed. The file may hold some of the changes.
+**Errors:** the errno of a failed write or sync. The pages are still dirty, so the flush can be repeated. The file may hold some of the changes.
 
 ## Example
 

@@ -1,0 +1,32 @@
+% Shared style of the docs diagrams. build.sh defines \darkmode for the dark version.
+% Colors have one meaning: mem = clean page in memory, dirty = changed page,
+% disk = page in the file, meta = header. Boxes without a fill are code or states.
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{patterns, arrows.meta, calc, decorations.pathreplacing, positioning}
+\ifdefined\darkmode
+    \definecolor{fg}{HTML}{D7DDE5}
+    \definecolor{muted}{HTML}{9AA5B1}
+    \definecolor{mem}{HTML}{1D3B5E}
+    \definecolor{dirty}{HTML}{6B4708}
+    \definecolor{disk}{HTML}{1E4A33}
+    \definecolor{meta}{HTML}{343C47}
+\else
+    \definecolor{fg}{HTML}{1F2328}
+    \definecolor{muted}{HTML}{59636E}
+    \definecolor{mem}{HTML}{D6E8FB}
+    \definecolor{dirty}{HTML}{FCE0A2}
+    \definecolor{disk}{HTML}{D3EFDC}
+    \definecolor{meta}{HTML}{E4E7EB}
+\fi
+\tikzset{
+    every picture/.style={line width=0.7pt, color=fg, text=fg},
+    tx/.style={text height=1.6ex, text depth=0.45ex},
+    box/.style={draw, rounded corners=1.5pt, minimum height=0.85cm, tx},
+    cell/.style={draw, minimum height=0.85cm, outer sep=0pt, tx},
+    free/.style={pattern=north east lines, pattern color=muted},
+    ptr/.style={-{Stealth[length=2.2mm]}},
+    note/.style={font=\small},
+    idx/.style={font=\footnotesize, text=muted},
+    brace/.style={decorate, decoration={brace, amplitude=5pt}},
+}

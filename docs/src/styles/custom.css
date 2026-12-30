@@ -55,3 +55,17 @@ body {
 .hero img {
 	max-width: 11rem;
 }
+
+/* Diagrams from docs/diagrams/, one image per theme. */
+.sl-markdown-content .diagram {
+	margin-block: 1.75rem;
+}
+
+.sl-markdown-content .diagram img {
+	margin-inline: auto;
+}
+
+:root[data-theme='dark'] .diagram .light,
+:root[data-theme='light'] .diagram .dark {
+	display: none;
+}

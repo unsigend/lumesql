@@ -1,0 +1,24 @@
+\documentclass[tikz, border=4pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+    \node[box, minimum width=11cm] (bt) at (5, 3.1) {B-tree};
+    \draw[rounded corners=1.5pt] (-0.5, -0.75) rectangle (10.5, 1.25);
+    \node[anchor=east] at (-0.7, 0.25) {page cache};
+    \node[cell, fill=mem, minimum width=2cm] at (0.9, 0) {page 1};
+    \node[cell, fill=mem, minimum width=2cm] at (3.6, 0) {page 2};
+    \node[cell, fill=dirty, minimum width=2cm] (d) at (6.4, 0) {page 4};
+    \node[idx] at (6.4, 0.75) {dirty};
+    \node[cell, free, minimum width=2cm] at (9.1, 0) {};
+    \draw[ptr] (0.9, 2.67) -- node[right, note] {get 2} (0.9, 1.25);
+    \draw[ptr] (3.6, 1.25) -- node[right, note] {pointer to page 2} (3.6, 2.67);
+    \draw[ptr] (7.6, 2.67) -- node[right, note] {mark dirty, release} (7.6, 1.25);
+    \node[anchor=east] at (-0.7, -3) {database file};
+    \node[cell, fill=meta, minimum width=1.6cm] at (0.3, -3) {header};
+    \foreach \i in {1, ..., 4}
+        \node[cell, fill=disk, minimum width=1.6cm] (f\i) at (0.3+1.6*\i, -3) {\i};
+    \draw[ptr] (f2.north) -- node[left, note] {read on a miss} (3.5, -0.75);
+    \draw[ptr] (d.south) -- node[right, note, pos=0.62] {flush} (6.4, -2.575);
+    \node[idx] at (0.3, -3.7) {page 0};
+\end{tikzpicture}
+\end{document}

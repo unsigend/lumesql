@@ -1,0 +1,20 @@
+\documentclass[tikz, border=4pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+    \tikzset{state/.style={draw, rounded corners=1.5pt, align=center,
+                           minimum width=3.4cm, minimum height=1.35cm}}
+    \node[state, minimum width=15cm, minimum height=1cm] (use) at (5.8, 3.3)
+        {\textbf{in use}, can become dirty, never evicted};
+    \node[state, dashed] (out) at (0, 0) {\textbf{not in memory}};
+    \node[state, fill=mem] (clean) at (5.8, 0) {\textbf{unused, clean}\\[2pt]\small in the LRU list};
+    \node[state, fill=dirty] (dirt) at (11.6, 0) {\textbf{unused, dirty}\\[2pt]\small not in the list};
+    \draw[ptr] (out) -- node[right, note] {add} (0, 2.8);
+    \draw[ptr] (5.0, 2.8) -- node[left, note] {release} (5.0, 0.675);
+    \draw[ptr] (6.6, 0.675) -- node[right, note] {find} (6.6, 2.8);
+    \draw[ptr] (10.8, 2.8) -- node[left, note] {release} (10.8, 0.675);
+    \draw[ptr] (12.4, 0.675) -- node[right, note] {find} (12.4, 2.8);
+    \draw[ptr] (dirt) -- node[above, note] {clean} node[below, idx] {after a flush} (clean);
+    \draw[ptr] (clean) -- node[above, note] {evict} node[below, idx] {cache full} (out);
+\end{tikzpicture}
+\end{document}

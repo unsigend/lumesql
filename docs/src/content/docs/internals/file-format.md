@@ -9,6 +9,11 @@ A database is one file, divided into pages of 4096 bytes. Page `n` starts at byt
 
 Integers are unsigned and [little-endian](../endian/). The format may change without notice before v1.0.
 
+<div class="diagram">
+<img class="light" src="/diagrams/file-format-light.svg" alt="A file of n pages. Page 0 holds the magic, version, page size and page count, the rest is reserved.">
+<img class="dark" src="/diagrams/file-format-dark.svg" alt="A file of n pages. Page 0 holds the magic, version, page size and page count, the rest is reserved.">
+</div>
+
 ## Header
 
 | Offset | Size | Field |
