@@ -25,7 +25,8 @@ The pager splits the database file into fixed-size pages and keeps the used ones
 - The [page cache](../page-cache/) maps a page number to a page in memory, which holds the bytes and a `dirty` flag.
 - A page is read from the file on first use, and kept only if the read succeeds.
 - Two users of the same page share its bytes.
-- A page's address does not change when the cache grows.
+- A page in use is never evicted, and its address does not change.
+- Changed pages stay in memory until a flush. Only unused, unchanged pages are evicted.
 
 ## Saving
 
@@ -41,5 +42,5 @@ A flush writes every changed page, then the file header, then syncs the file. Pa
 - Sibsankar Haldar, *SQLite Database System Design and Implementation*, chapter 5.
 
 :::note[Planned]
-The functions, a cache size limit with eviction, journaling and recovery.
+The functions, journaling and recovery.
 :::

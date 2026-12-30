@@ -19,33 +19,45 @@
 #define LUMESQL_PCACHE_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include <qds/chaintbl.h>
+#include <qds/ilist.h>
 
 #define LUMESQL_PAGE_SIZE 4096
 
-/* A page in memory. pgno must not change while the page is cached. */
+/* A page in memory. pgno must not change while the page is cached. Borrowers
+ * set dirty, only lumesql_pcache_clean clears it. */
 
 struct lumesql_page {
     uint32_t pgno;
+    uint32_t refs; /* borrowers */
     bool dirty;
+    struct qds_ilist_node lru; /* linked only if unused and clean */
     uint8_t data[LUMESQL_PAGE_SIZE];
 };
 
-/* The pages in memory, found by page number. Owns them, never does I/O. */
+/* The pages in memory, found by page number. Owns and evicts them, never does
+ * I/O. find and add lend a page, release gives it back. */
 
 struct lumesql_pcache {
     struct qds_chaintbl pages; /* &page->pgno to page */
+    struct qds_ilist lru;      /* unused clean pages, newest first */
+    size_t max;                /* pages to keep, a soft limit */
 };
 
-extern int lumesql_pcache_init(struct lumesql_pcache *cache);
+extern int lumesql_pcache_init(struct lumesql_pcache *cache, size_t max);
 extern void lumesql_pcache_free(struct lumesql_pcache *cache);
 
-extern struct lumesql_page *
-lumesql_pcache_find(const struct lumesql_pcache *cache, uint32_t pgno);
+extern struct lumesql_page *lumesql_pcache_find(struct lumesql_pcache *cache,
+                                                uint32_t pgno);
 extern int lumesql_pcache_add(struct lumesql_pcache *cache, uint32_t pgno,
                               struct lumesql_page **page);
+extern void lumesql_pcache_release(struct lumesql_pcache *cache,
+                                   struct lumesql_page *page);
+extern void lumesql_pcache_clean(struct lumesql_pcache *cache,
+                                 struct lumesql_page *page);
 extern void lumesql_pcache_del(struct lumesql_pcache *cache,
                                struct lumesql_page *page);
 extern struct lumesql_page *

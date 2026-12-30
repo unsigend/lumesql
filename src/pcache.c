@@ -16,6 +16,7 @@
  */
 
 #include <errno.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -44,8 +45,24 @@ static const struct qds_chaintbl_ops pcache_ops = {
     .val_free = free,
 };
 
-int lumesql_pcache_init(struct lumesql_pcache *cache)
+/* Frees unused clean pages, oldest first, until the cache is within max. */
+static void evict(struct lumesql_pcache *cache)
 {
+    struct lumesql_page *page, *tmp;
+
+    qds_ilist_foreach_entry_reverse_safe(page, tmp, &cache->lru, lru)
+    {
+        if (qds_chaintbl_size(&cache->pages) <= cache->max)
+            break;
+        lumesql_pcache_del(cache, page);
+    }
+}
+
+int lumesql_pcache_init(struct lumesql_pcache *cache, size_t max)
+{
+    cache->max = max;
+    qds_ilist_init(&cache->lru);
+
     return qds_chaintbl_init(&cache->pages, &pcache_ops, 0, NULL);
 }
 
@@ -54,12 +71,20 @@ void lumesql_pcache_free(struct lumesql_pcache *cache)
     qds_chaintbl_free(&cache->pages);
 }
 
-struct lumesql_page *lumesql_pcache_find(const struct lumesql_pcache *cache,
+struct lumesql_page *lumesql_pcache_find(struct lumesql_pcache *cache,
                                          uint32_t pgno)
 {
     struct qds_chaintbl_node *node;
+    struct lumesql_page *page;
+
     node = qds_chaintbl_find(&cache->pages, &pgno);
-    return node ? node->val : NULL;
+    page = node ? node->val : NULL;
+    if (!page)
+        return NULL;
+
+    page->refs++;
+    qds_ilist_del(&page->lru);
+    return page;
 }
 
 int lumesql_pcache_add(struct lumesql_pcache *cache, uint32_t pgno,
@@ -74,6 +99,8 @@ int lumesql_pcache_add(struct lumesql_pcache *cache, uint32_t pgno,
 
     memset(new_page, 0, sizeof(struct lumesql_page));
     new_page->pgno = pgno;
+    new_page->refs = 1;
+    qds_ilist_node_init(&new_page->lru);
 
     err = qds_chaintbl_insert(&cache->pages, &new_page->pgno, new_page);
     if (err) {
@@ -82,12 +109,36 @@ int lumesql_pcache_add(struct lumesql_pcache *cache, uint32_t pgno,
     }
 
     *page = new_page;
+    evict(cache);
 
     return 0;
 }
 
+void lumesql_pcache_release(struct lumesql_pcache *cache,
+                            struct lumesql_page *page)
+{
+    if (page->refs == 0)
+        return;
+
+    page->refs--;
+    if (page->refs == 0 && !page->dirty)
+        qds_ilist_push_front(&cache->lru, &page->lru);
+}
+
+void lumesql_pcache_clean(struct lumesql_pcache *cache,
+                          struct lumesql_page *page)
+{
+    if (!page->dirty)
+        return;
+
+    page->dirty = false;
+    if (page->refs == 0)
+        qds_ilist_push_front(&cache->lru, &page->lru);
+}
+
 void lumesql_pcache_del(struct lumesql_pcache *cache, struct lumesql_page *page)
 {
+    qds_ilist_del(&page->lru);
     qds_chaintbl_del_key(&cache->pages, &page->pgno, NULL);
 }
 
